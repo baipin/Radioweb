@@ -138,6 +138,22 @@ var radioStations = [
     { name: "Kiss92 FM", url: "https://22283.live.streamtheworld.com/KISS_92AAC.aac", logo: "https://www.kiss92.sg/wp-content/assets/4/img/NAV_01_Logo_920.svg", category: "新加坡" },
     { name: "Power 98 Love Songs", url: "https://28093.live.streamtheworld.com/POWER98_LOVESONGS_SC", logo: "https://radio.baipon.com/img/radio/power98.ico", category: "新加坡" },
 
+    // === 日韩 ===
+    { name: "NHKワールド・ラジオ日本 (NHK World Radio Japan)", url: "https://masterpl.hls.nhkworld.jp/hls/r1/live/master.m3u8", logo: "https://radio.baipon.com/img/radio/nhk-world-japan.ico", category: "日韩" },
+    { name: "FM世田谷 (FM Setagaya 83.4)", url: "https://fmsetagaya834.out.airtime.pro/fmsetagaya834_a", logo: "https://radio.baipon.com/img/radio/fm-setagaya.ico", category: "日韩" },
+    { name: "湘南ビーチFM (Shonan Beach FM 78.9)", url: "https://shonanbeachfm.out.airtime.pro/shonanbeachfm_a", logo: "https://radio.baipon.com/img/radio/shonan-beach-fm.ico", category: "日韩" },
+    { name: "OTTAVA", url: "https://ottava2.out.airtime.pro/ottava2_a", logo: "https://radio.baipon.com/img/radio/ottava.ico", category: "日韩" },
+    { name: "アシヤ・ラヂヲ (Ashiya Radio)", url: "https://s3.radio.co/sc8d895604/listen", logo: "https://radio.baipon.com/img/radio/ashiya-radio.ico", category: "日韩" },
+    { name: "RadiCro (レディクロ)", url: "https://radicrojapan.out.airtime.pro/radicrojapan_a", logo: "https://radio.baipon.com/img/radio/radicro.ico", category: "日韩" },
+    { name: "CBS 표준FM (CBS Standard FM 98.1)", url: "https://m-aac.cbs.co.kr/cbs981/_definst_/cbs981.stream/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/cbs-radio.ico", category: "日韩" },
+    { name: "CBS 음악FM (CBS Music FM 93.9)", url: "https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/cbs-radio.ico", category: "日韩" },
+    { name: "YTN 라디오 (YTN Radio 94.5)", url: "https://radiolive.ytn.co.kr/radio/_definst_/20211118_fmlive/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/ytn-radio.ico", category: "日韩" },
+    { name: "EBS FM (104.5)", url: "https://ebsonair.ebs.co.kr/fmradiofamilypc/familypc1m/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/ebs-fm.ico", category: "日韩" },
+    { name: "Arirang Radio (아리랑 라디오)", url: "https://amdlive-ch03-ctnd-com.akamaized.net/arirang_3ch/arirang_3ch_audio/chunklist_b128000.m3u8", logo: "https://radio.baipon.com/img/radio/arirang-radio.ico", category: "日韩" },
+    { name: "국악방송 (Gugak FM)", url: "https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/gugak-fm.ico", category: "日韩" },
+    { name: "안동MBC FM4U (Andong MBC 91.3)", url: "https://live.andongmbc.co.kr/live/fmlive/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/andong-mbc.ico", category: "日韩" },
+    { name: "경인방송 (iFM 90.7)", url: "https://stream.ifm.kr/live/aod1/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/gyeongin-fm.ico", category: "日韩" },
+
     // === 国际 / 其他 ===
     { name: "BBC World Service", url: "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service", logo: "https://radio.baipon.com/img/radio/bbc.ico", category: "国际" },
     { name: "半岛电视台 (Al Jazeera English)", url: "https://live-hls-audio-web-aje.getaj.net/VOICE-AJE/01.m3u8", logo: "https://www.aljazeera.com/favicon.ico", category: "国际" },
