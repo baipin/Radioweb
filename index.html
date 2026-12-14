@@ -616,10 +616,18 @@
         const waveAnim = document.getElementById('playing-anim');
         const stickyWrapper = document.getElementById('player-sticky-wrapper');
        
-        let customData = JSON.parse(localStorage.getItem('bp_radios_custom') || '[]');
-        let favorites = JSON.parse(localStorage.getItem('bp_radios_favs') || '[]');
-        let deletedUrls = JSON.parse(localStorage.getItem('bp_radios_deleted') || '[]');
-        let sortOrder = JSON.parse(localStorage.getItem('bp_radios_sort_order') || '[]');
+        function migrateLiveUrl(url) {
+            const oldEndpoint = 'https://radioback.baipon.com/api/live?';
+            return typeof url === 'string' && url.startsWith(oldEndpoint)
+                ? 'https://radio.baipon.com/api/live?' + url.slice(oldEndpoint.length)
+                : url;
+        }
+
+        let customData = JSON.parse(localStorage.getItem('bp_radios_custom') || '[]')
+            .map(station => ({ ...station, url: migrateLiveUrl(station.url) }));
+        let favorites = JSON.parse(localStorage.getItem('bp_radios_favs') || '[]').map(migrateLiveUrl);
+        let deletedUrls = JSON.parse(localStorage.getItem('bp_radios_deleted') || '[]').map(migrateLiveUrl);
+        let sortOrder = JSON.parse(localStorage.getItem('bp_radios_sort_order') || '[]').map(migrateLiveUrl);
         
         let allStations = [];
         let currentFilter = '全部';
@@ -883,6 +891,10 @@ function updateSearchResultCount(shown, total) {
 
 let isSwitching = false;   // 新增：切换状态锁
 
+function isHlsSource(url) {
+    return url.includes('.m3u8') || /[?&]type=hls(?:[&#]|$)/i.test(url);
+}
+
 function play(s, el) {
     let targetUrl = s.url;
     isRetrying = false;
@@ -914,7 +926,7 @@ function play(s, el) {
         hls = null;
     }
 
-    loadSource(targetUrl, s.url.includes('.m3u8') || targetUrl.includes('.m3u8'));
+    loadSource(targetUrl, isHlsSource(s.url));
     updateFavBtnState();
 
     if (window.AndroidBridge) {
@@ -930,7 +942,7 @@ audio.onerror = async function() {
         isRetrying = true;
         statusText.innerText = "切换代理模式中...";
         const proxyUrl = `/api/proxy?url=${encodeURIComponent(currentUrl)}`;
-        loadSource(proxyUrl, currentUrl.includes('.m3u8'));
+        loadSource(proxyUrl, isHlsSource(currentUrl));
     } else {
         statusText.innerText = "频道暂时不可用";
     }
