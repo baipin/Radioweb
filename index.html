@@ -920,18 +920,14 @@ function startNowPlaying() {
             const response = await fetch(`/api/${endpoint}?station=${encodeURIComponent(key)}`, {
                 signal: request.signal,
             });
-            if (response.ok) {
-                const result = await response.json();
-                if (result.enabled === false) return;
-                track = result.track;
-            }
+            if (response.ok) ({ track } = await response.json());
         } catch {
             // 台标和播放状态独立于曲目查询。
         }
 
         if (request.signal.aborted) return;
         showLiveStatus(typeof track === 'string' && track.trim());
-        timer = setTimeout(poll, nowPlaying ? 20_000 : 45_000);
+        timer = setTimeout(poll, nowPlaying ? 20_000 : 60_000);
     }
 
     poll();
