@@ -450,8 +450,7 @@ var radioStations = [
 
     // 天津
     { name: "中国交通广播（天津）", url: "https://radio.baipon.com/api/live?name=中国交通广播（天津）&type=hls&province=120000", logo: "https://radio.baipon.com/img/radio/CNTR.ico", category: "内地" },
-    { name: "天津新闻广播", url: "http://lhttp.qingting.fm/live/5022134/64k.mp3", logo: "https://radio.baipon.com/img/radio/tjtv.ico", category: "内地" },
-    { name: "天津静海区广播电台", url: "http://lhttp.qingting.fm/live/20212227/64k.mp3", logo: "https://radio.baipon.com/img/radio/tjtv.ico", category: "内地" },
+    { name: "天津卫视（音频）", url: "https://piccpndali.v.myalicdn.com/audio/tianjin_2.m3u8", logo: "https://radio.baipon.com/img/radio/tjtv.ico", category: "内地" },
 
     { name: "新疆哈语广播 (Xinjiang Kazakh Radio)", url: "https://satellitepull.cnr.cn/live/wxxjhygb/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/xjtv.ico", category: "内地" },
     { name: "新疆交通广播 (Xinjiang Traffic Radio)", url: "https://satellitepull.cnr.cn/live/wxxjjtgb/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/xjtv.ico", category: "内地" },
