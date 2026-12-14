@@ -1035,7 +1035,6 @@ function startNowPlaying() {
             }
             if (request.signal.aborted) return;
             onResult(result);
-            render();
             timer = setTimeout(refresh, interval);
         }
         refresh();
@@ -1046,7 +1045,10 @@ function startNowPlaying() {
         if (!builtInStation || recognitionStarted) return;
         recognitionStarted = true;
         poll(60_000, () => publishedTrack ? null : `/api/recognize?url=${encodeURIComponent(url)}`, result => {
-            recognizedTrack = clean(result?.track);
+            const nextTrack = clean(result?.track);
+            if (nextTrack === (recognizedTrack || '')) return;
+            recognizedTrack = nextTrack;
+            if (!publishedTrack) render();
         });
     }
     if (programme) {
@@ -1057,13 +1059,16 @@ function startNowPlaying() {
             } else if (Date.now() - programmeUpdatedAt >= 60_000) {
                 currentProgramme = '';
             }
+            render();
         });
     }
     if (nowPlaying) {
         poll(20_000, () => `/api/now-playing?station=${encodeURIComponent(nowPlaying)}`, result => {
+            const previousTrack = publishedTrack || recognizedTrack || '';
             publishedTrack = clean(result?.track);
             if (publishedTrack) recognizedTrack = '';
             else startRecognition();
+            if ((publishedTrack || recognizedTrack || '') !== previousTrack) render();
         });
     } else {
         startRecognition();
