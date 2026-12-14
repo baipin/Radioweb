@@ -907,7 +907,7 @@ function startNowPlaying() {
     if (!nowPlayingStation || nowPlayingRequest || window.AndroidBridge) return;
 
     const request = new AbortController();
-    const station = nowPlayingStation;
+    const { nowPlaying, recognizeTrack } = nowPlayingStation;
     nowPlayingRequest = request;
     let timer;
     request.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
@@ -915,17 +915,23 @@ function startNowPlaying() {
     async function poll() {
         let track;
         try {
-            const response = await fetch(`/api/now-playing?station=${encodeURIComponent(station)}`, {
+            const endpoint = nowPlaying ? 'now-playing' : 'recognize';
+            const key = nowPlaying || recognizeTrack;
+            const response = await fetch(`/api/${endpoint}?station=${encodeURIComponent(key)}`, {
                 signal: request.signal,
             });
-            if (response.ok) ({ track } = await response.json());
+            if (response.ok) {
+                const result = await response.json();
+                if (result.enabled === false) return;
+                track = result.track;
+            }
         } catch {
             // 台标和播放状态独立于曲目查询。
         }
 
         if (request.signal.aborted) return;
         showLiveStatus(typeof track === 'string' && track.trim());
-        timer = setTimeout(poll, 20_000);
+        timer = setTimeout(poll, nowPlaying ? 20_000 : 45_000);
     }
 
     poll();
@@ -937,7 +943,7 @@ function isHlsSource(url) {
 
 function play(s, el) {
     stopNowPlaying();
-    nowPlayingStation = s.nowPlaying;
+    nowPlayingStation = s.nowPlaying || s.recognizeTrack ? s : null;
     let targetUrl = s.url;
     isRetrying = false;
     isSwitching = true;        // 标记正在切换
