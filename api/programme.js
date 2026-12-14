@@ -1,4 +1,5 @@
 import { yuntingHeaders } from '../lib/yunting.js';
+import { regionalProgrammeSource } from '../lib/regional-programme.js';
 
 const RTHK = new Set(['radio1', 'radio2', 'radio3', 'radio4', 'radio5', 'pth']);
 const COMMERCIAL_RADIO = new Set(['881', '903', '864']);
@@ -111,7 +112,7 @@ function source(station) {
   if (provider === 'airtime' && AIRTIME.has(channel)) return airtimeProgramme.bind(null, AIRTIME.get(channel));
   if (provider === 'rf' && RADIO_FRANCE.has(channel)) return radioFranceProgramme.bind(null, channel);
   if (station === 'kexp') return kexpProgramme;
-  return null;
+  return regionalProgrammeSource(provider, channel);
 }
 
 export default async function handler(req, res) {
