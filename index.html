@@ -530,12 +530,12 @@
                     <div class="dynamic-logo">待</div>
                 </div>
                 <div style="flex: 1; min-width: 150px; display: flex; align-items: center; gap: 10px;">
-                    <div>
+                    <div style="min-width: 0;">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <span id="current-name" style="font-size: 1.2rem; font-weight: 900;">准备就绪</span>
                             <mdui-button-icon id="fav-btn-main" icon="favorite_border" style="color: #ff5252;"></mdui-button-icon>
                         </div>
-                        <div id="play-status" style="font-size: 0.85rem; opacity: 0.7;">请选择电台</div>
+                        <div id="play-status" style="font-size: 0.85rem; opacity: 0.7; overflow-wrap: anywhere;">请选择电台</div>
                     </div>
                 </div>
                 <div class="wave-box" id="playing-anim"><span></span><span></span><span></span></div>
@@ -890,12 +890,54 @@ function updateSearchResultCount(shown, total) {
         let isRetrying = false; 
 
 let isSwitching = false;   // 新增：切换状态锁
+let nowPlayingStation = null;
+let nowPlayingRequest = null;
+
+function showLiveStatus(track) {
+    const text = track || window.translations?.[window.currentLanguage || 'zh-CN']?.status_playing || "正在直播";
+    if (statusText.innerText !== text) statusText.innerText = text;
+}
+
+function stopNowPlaying() {
+    nowPlayingRequest?.abort();
+    nowPlayingRequest = null;
+}
+
+function startNowPlaying() {
+    if (!nowPlayingStation || nowPlayingRequest || window.AndroidBridge) return;
+
+    const request = new AbortController();
+    const station = nowPlayingStation;
+    nowPlayingRequest = request;
+    let timer;
+    request.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+
+    async function poll() {
+        let track;
+        try {
+            const response = await fetch(`/api/now-playing?station=${encodeURIComponent(station)}`, {
+                signal: request.signal,
+            });
+            if (response.ok) ({ track } = await response.json());
+        } catch {
+            // 台标和播放状态独立于曲目查询。
+        }
+
+        if (request.signal.aborted) return;
+        showLiveStatus(typeof track === 'string' && track.trim());
+        timer = setTimeout(poll, 20_000);
+    }
+
+    poll();
+}
 
 function isHlsSource(url) {
     return url.includes('.m3u8') || /[?&]type=hls(?:[&#]|$)/i.test(url);
 }
 
 function play(s, el) {
+    stopNowPlaying();
+    nowPlayingStation = s.nowPlaying;
     let targetUrl = s.url;
     isRetrying = false;
     isSwitching = true;        // 标记正在切换
@@ -938,6 +980,7 @@ function play(s, el) {
 }
 
 audio.onerror = async function() {
+    stopNowPlaying();
     if (!isRetrying) {
         isRetrying = true;
         statusText.innerText = "切换代理模式中...";
@@ -1137,8 +1180,10 @@ function loadSource(url, isM3U8) {
             if (isPlaying) {
                 masterBtn.icon = "pause";
                 waveAnim.style.display = "flex";
-                statusText.innerText = (window.translations?.[window.currentLanguage || 'zh-CN']?.status_playing) || "正在直播";
+                if (!nowPlayingRequest) showLiveStatus();
+                startNowPlaying();
             } else {
+                stopNowPlaying();
                 masterBtn.icon = "play_arrow";
                 waveAnim.style.display = "none";
                 statusText.innerText = (window.translations?.[window.currentLanguage || 'zh-CN']?.status_paused) || "已暂停";
@@ -1164,6 +1209,7 @@ function loadSource(url, isM3U8) {
         // 加载中事件（更早显示缓冲）
         audio.onwaiting = () => {
             if (!isSwitching) {
+                stopNowPlaying();
                 statusText.innerText = "缓冲中...";
             }
         };
