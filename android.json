@@ -1,12 +1,12 @@
 {
-  "versionCode": 21,
-  "versionName": "1.0.3",
-  "realdownUrl": "https://radio.baipon.com/app/1.0.3.apk",
+  "versionCode": 22,
+  "versionName": "1.0.4",
+  "realdownUrl": "https://radio.baipon.com/app/1.0.4.apk",
   "downloadUrl": "https://radio.baipon.com/update.html",
   "updateLog": {
-    "zh-CN": "新增可以选择强制使用服务器代理的功能。",
-    "zh-TW": "新增可以選擇強制使用伺服器代理的功能。",
-    "zh-HK": "新增可以選擇強制使用伺服器代理的功能。",
-    "en": "Added the option to force the use of a server proxy."
+    "zh-CN": "新增正在播放之界面的显示功能；新增自动识别当前电台播放音乐之功能。",
+    "zh-TW": "新增正在播放介面的顯示功能；新增自動辨識目前電台播放音樂之功能。",
+    "zh-HK": "新增正在播放介面的顯示功能；新增自動辨識目前電台播放音樂之功能。",
+    "en": "Added a display feature for the \"Now Playing\" interface; added a function to automatically identify the music currently playing on the radio station."
   }
 }
