@@ -361,15 +361,97 @@ var radioStations = [
     { name: "广西文艺广播 Guangxi Music", url: "https://stream.bbrtv.com:10443/hls/rCjJ4Y1MR/rCjJ4Y1MR_live.m3u8", logo: "https://radio.baipon.com/img/radio/gxtv.ico", category: "内地" },
     { name: "广西新闻910 Guangxi News", url: "https://stream.bbrtv.com:10443/hls/sIoyCf1Gg/sIoyCf1Gg_live.m3u8", logo: "https://radio.baipon.com/img/radio/gxtv.ico", category: "内地" },
     
-    { name: "上海东方广播 Shanghai East Radio", url: "https://satellitepull.cnr.cn/live/wx32dfgbdt/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/smg.ico", category: "内地" },
-    { name: "上海新闻广播 Shanghai News Radio", url: "https://satellitepull.cnr.cn/live/wx32shrmgb/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/smg.ico", category: "内地" },
-    { name: "上海动感101 Shanghai FM101", url: "https://ytcast.radio.cn/64/radios/21311/index_21311.m3u8?type=1&key=22dd7c4e685bf3fc9ae69703acb33d27&time=6a002f32", logo: "https://radio.baipon.com/img/radio/smg.ico", category: "内地" },
-    { name: "上海流行音乐 Love Radio", url: "https://ytcast.radio.cn/64/radios/21313/index_21313.m3u8?type=1&key=62206c363d23c334a9581f56f89ff9d2&time=6a000eea", logo: "https://radio.baipon.com/img/radio/smg.ico", category: "内地" },
+    { name: "上海东方广播 Shanghai East Radio", url: "https://satellitepull.cnr.cn/live/wx32dfgbdt/playlist.m3u8", liveSyncSegments: 1, logo: "https://radio.baipon.com/img/radio/smg.ico", category: "内地" },
+    // 上海
+    { name: "上海新闻广播 Shanghai News Radio", programme: "cnr:849", url: "https://radio.baipon.com/api/live?name=上海新闻广播&type=hls&province=310000", legacyUrl: "https://satellitepull.cnr.cn/live/wx32shrmgb/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/smg.ico", category: "内地" },
+    { name: "上海动感101 Shanghai FM101", programme: "cnr:1311", url: "https://radio.baipon.com/api/live?name=动感101&type=hls&province=310000", legacyUrl: "https://ytcast.radio.cn/64/radios/21311/index_21311.m3u8?type=1&key=22dd7c4e685bf3fc9ae69703acb33d27&time=6a002f32", logo: "https://radio.baipon.com/img/radio/smg.ico", category: "内地" },
+    { name: "上海流行音乐 Love Radio", programme: "cnr:1313", url: "https://radio.baipon.com/api/live?name=Love Radio FM103.7&type=hls&province=310000", legacyUrl: "https://ytcast.radio.cn/64/radios/21313/index_21313.m3u8?type=1&key=62206c363d23c334a9581f56f89ff9d2&time=6a000eea", logo: "https://radio.baipon.com/img/radio/smg.ico", category: "内地" },
+    { name: "上海交通广播", programme: "cnr:1312", url: "https://radio.baipon.com/api/live?name=上海交通广播&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-1312.ico", category: "内地" },
+    { name: "上海经典947", programme: "cnr:1316", url: "https://radio.baipon.com/api/live?name=经典947&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-1316.ico", category: "内地" },
+    { name: "上海戏曲广播", url: "https://radio.baipon.com/api/live?name=上海戏曲广播&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-1314.ico", category: "内地" },
+    { name: "上海第一财经广播", programme: "cnr:370", url: "https://radio.baipon.com/api/live?name=第一财经广播&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-370.ico", category: "内地" },
+    { name: "上海长三角之声", programme: "cnr:843", url: "https://radio.baipon.com/api/live?name=长三角之声&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-843.ico", category: "内地" },
+    { name: "上海闵行综合广播", url: "https://radio.baipon.com/api/live?name=闵行广播电视台综合广播&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-846.ico", category: "内地" },
+    { name: "上海金山综合广播", url: "https://radio.baipon.com/api/live?name=金山区广播电视台综合广播&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-847.ico", category: "内地" },
+    { name: "上海沸点100-MIX", url: "https://radio.baipon.com/api/live?name=沸点100-MIX&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-1318.ico", category: "内地" },
+    { name: "上海奉贤阳光959", url: "https://radio.baipon.com/api/live?name=奉贤人民广播电台阳光959&type=hls&province=310000", logo: "https://radio.baipon.com/img/radio/cn-radio-2515.ico", category: "内地" },
+
+    // 湖北
+    { name: "湖北之声", url: "https://radio.baipon.com/api/live?name=湖北之声&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-527.ico", category: "内地" },
+    { name: "楚天交通广播", url: "https://radio.baipon.com/api/live?name=楚天交通广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-529.ico", category: "内地" },
+    { name: "湖北经济广播", url: "https://radio.baipon.com/api/live?name=湖北经济广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-532.ico", category: "内地" },
+    { name: "湖北经典音乐广播", url: "https://radio.baipon.com/api/live?name=湖北经典音乐广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-534.ico", category: "内地" },
+    { name: "中国交通广播（湖北）", url: "https://radio.baipon.com/api/live?name=中国交通广播（湖北）&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-753.ico", category: "内地" },
+    { name: "襄阳交通广播", url: "https://radio.baipon.com/api/live?name=襄阳交通广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-1696.ico", category: "内地" },
+    { name: "襄阳综合广播", url: "https://radio.baipon.com/api/live?name=襄阳综合广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-2008.ico", category: "内地" },
+    { name: "宜昌交通广播", programme: "cnr:1032", url: "https://radio.baipon.com/api/live?name=宜昌交通广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-1032.ico", category: "内地" },
+    { name: "宜昌新闻综合广播", url: "https://radio.baipon.com/api/live?name=宜昌新闻综合广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-1641.ico", category: "内地" },
+
+    // 武汉
+    { name: "武汉新闻广播", url: "https://radio.baipon.com/api/live?name=武汉新闻广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-1041.ico", category: "内地" },
+    { name: "武汉交通广播", programme: "cnr:1040", url: "https://radio.baipon.com/api/live?name=武汉交通广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-1040.ico", category: "内地" },
+    { name: "武汉音乐广播", programme: "cnr:1045", url: "https://radio.baipon.com/api/live?name=武汉音乐广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-1045.ico", category: "内地" },
+    { name: "武汉经济广播", url: "https://radio.baipon.com/api/live?name=武汉经济广播&type=hls&province=420000", logo: "https://radio.baipon.com/img/radio/cn-radio-1046.ico", category: "内地" },
+
+    // 西安
+    { name: "西安新闻广播", url: "https://radio.baipon.com/api/live?name=西安新闻广播&type=hls&province=610000", logo: "https://radio.baipon.com/img/radio/cn-radio-1134.ico", category: "内地" },
+    { name: "西安交通广播", programme: "cnr:1289", url: "https://radio.baipon.com/api/live?name=西安交通广播&type=hls&province=610000", logo: "https://radio.baipon.com/img/radio/cn-radio-1289.ico", category: "内地" },
+    { name: "西安音乐广播", url: "https://radio.baipon.com/api/live?name=西安音乐广播&type=hls&province=610000", logo: "https://radio.baipon.com/img/radio/cn-radio-1135.ico", category: "内地" },
+
+    // 苏州
+    { name: "苏州新闻综合广播", programme: "cnr:694", url: "https://radio.baipon.com/api/live?name=苏州新闻综合广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-694.ico", category: "内地" },
+    { name: "苏州交通经济广播", programme: "cnr:698", url: "https://radio.baipon.com/api/live?name=苏州交通经济广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-698.ico", category: "内地" },
+    { name: "苏州都市音乐广播", programme: "cnr:697", url: "https://radio.baipon.com/api/live?name=苏州都市音乐广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-697.ico", category: "内地" },
+    { name: "苏州生活广播", url: "https://radio.baipon.com/api/live?name=苏州生活广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-696.ico", category: "内地" },
+    { name: "苏州儿童广播", url: "https://radio.baipon.com/api/live?name=苏州儿童广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-695.ico", category: "内地" },
+    { name: "苏州戏曲广播", url: "https://radio.baipon.com/api/live?name=苏州戏曲广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-2265.ico", category: "内地" },
+    { name: "苏州声动吴江 FM89.1", url: "https://radio.baipon.com/api/live?name=声动吴江891&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-1624.ico", category: "内地" },
+
+    // 南京
+    { name: "南京新闻综合广播", url: "https://radio.baipon.com/api/live?name=南京新闻综合广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-422.ico", category: "内地" },
+    { name: "南京交通广播", url: "https://radio.baipon.com/api/live?name=南京交通广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-1691.ico", category: "内地" },
+    { name: "南京音乐广播", url: "https://radio.baipon.com/api/live?name=南京音乐广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-1426.ico", category: "内地" },
+    { name: "南京经济广播", programme: "cnr:874", url: "https://radio.baipon.com/api/live?name=南京经济广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-874.ico", category: "内地" },
+    { name: "南京体育广播", url: "https://radio.baipon.com/api/live?name=南京体育广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-424.ico", category: "内地" },
+    { name: "南京江宁综合广播", url: "https://radio.baipon.com/api/live?name=江宁综合广播&type=hls&province=320000", logo: "https://radio.baipon.com/img/radio/cn-radio-3453.ico", category: "内地" },
     
     { name: "深圳飞扬971", url: "https://satellitepull.cnr.cn/live/wxszfy971/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/szmg.ico", category: "内地" },
     { name: "深圳交通频率", url: "https://satellitepull.cnr.cn/live/wxszjjpl/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/szmg.ico", category: "内地" },
     { name: "深圳快乐1062(交通广播)", url: "http://ls.qingting.fm/live/1272.m3u8", logo: "https://radio.baipon.com/img/radio/szmg.ico", category: "内地" },
     { name: "深圳私家车", url: "https://satellitepull.cnr.cn/live/wxszsjcgb/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/szmg.ico", category: "内地" },
+
+    // 四川
+    { name: "四川新闻广播", programme: "cnr:448", url: "https://radio.baipon.com/api/live?name=四川新闻广播&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-448.ico", category: "内地" },
+    { name: "四川综合广播", programme: "cnr:452", url: "https://radio.baipon.com/api/live?name=四川综合广播&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-452.ico", category: "内地" },
+    { name: "四川交通广播", programme: "cnr:449", url: "https://radio.baipon.com/api/live?name=四川交通广播&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-449.ico", category: "内地" },
+    { name: "四川岷江音乐频率", programme: "cnr:447", url: "https://radio.baipon.com/api/live?name=四川岷江音乐频率&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-447.ico", category: "内地" },
+    { name: "四川城市之音", programme: "cnr:450", url: "https://radio.baipon.com/api/live?name=四川城市之音&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-450.ico", category: "内地" },
+    { name: "四川民族广播", programme: "cnr:451", url: "https://radio.baipon.com/api/live?name=四川民族广播&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-451.ico", category: "内地" },
+    { name: "935爱旅游", url: "https://radio.baipon.com/api/live?name=935爱旅游&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-2543.ico", category: "内地" },
+
+    // 成都
+    { name: "成都潮台88.7", url: "https://radio.baipon.com/api/live?name=成都潮台88.7&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-2400.ico", category: "内地" },
+    { name: "成都经典946", url: "https://radio.baipon.com/api/live?name=成都经典946&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-1110.ico", category: "内地" },
+    { name: "AsiaFM成都96.5", url: "https://radio.baipon.com/api/live?name=AsiaFM成都96.5&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-1851.ico", category: "内地" },
+    { name: "双流空港之声", url: "https://radio.baipon.com/api/live?name=双流空港之声&type=hls&province=510000", logo: "https://radio.baipon.com/img/radio/cn-radio-2255.ico", category: "内地" },
+
+    // 山东
+    { name: "山东综合广播", programme: "cnr:699", url: "https://radio.baipon.com/api/live?name=山东综合广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-699.ico", category: "内地" },
+    { name: "山东交通广播", programme: "cnr:516", url: "https://radio.baipon.com/api/live?name=山东交通广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-516.ico", category: "内地" },
+    { name: "山东经济广播", url: "https://radio.baipon.com/api/live?name=山东经济广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-1009.ico", category: "内地" },
+    { name: "山东文艺广播", programme: "cnr:701", url: "https://radio.baipon.com/api/live?name=山东文艺广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-701.ico", category: "内地" },
+    { name: "山东音乐广播", programme: "cnr:702", url: "https://radio.baipon.com/api/live?name=山东音乐广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-702.ico", category: "内地" },
+    { name: "山东经典音乐广播", programme: "cnr:703", url: "https://radio.baipon.com/api/live?name=山东经典音乐广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-703.ico", category: "内地" },
+    { name: "中国交通广播（山东）", url: "https://radio.baipon.com/api/live?name=中国交通广播（山东）&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/CNTR.ico", category: "内地" },
+    { name: "济南新闻广播", url: "https://radio.baipon.com/api/live?name=济南新闻广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-718.ico", category: "内地" },
+    { name: "济南交通广播", programme: "cnr:1692", url: "https://radio.baipon.com/api/live?name=济南交通广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-1692.ico", category: "内地" },
+    { name: "青岛新闻广播", url: "https://radio.baipon.com/api/live?name=青岛新闻广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-998.ico", category: "内地" },
+    { name: "青岛交通广播", url: "https://radio.baipon.com/api/live?name=青岛交通广播&type=hls&province=370000", logo: "https://radio.baipon.com/img/radio/cn-radio-1401.ico", category: "内地" },
+
+    // 天津
+    { name: "中国交通广播（天津）", url: "https://radio.baipon.com/api/live?name=中国交通广播（天津）&type=hls&province=120000", logo: "https://radio.baipon.com/img/radio/CNTR.ico", category: "内地" },
+    { name: "天津新闻广播", url: "http://lhttp.qingting.fm/live/5022134/64k.mp3", logo: "https://radio.baipon.com/img/radio/tjtv.ico", category: "内地" },
+    { name: "天津静海区广播电台", url: "http://lhttp.qingting.fm/live/20212227/64k.mp3", logo: "https://radio.baipon.com/img/radio/tjtv.ico", category: "内地" },
 
     { name: "新疆哈语广播 (Xinjiang Kazakh Radio)", url: "https://satellitepull.cnr.cn/live/wxxjhygb/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/xjtv.ico", category: "内地" },
     { name: "新疆交通广播 (Xinjiang Traffic Radio)", url: "https://satellitepull.cnr.cn/live/wxxjjtgb/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/xjtv.ico", category: "内地" },

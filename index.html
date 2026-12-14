@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/mdui@2.0.3/mdui.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="js/radio.js?v=4"></script>
+    <script src="js/radio.js?v=5"></script>
 
     <style>
     :root {
@@ -1255,7 +1255,8 @@ function loadSource(url, isM3U8) {
         return;
     }
 
-    const player = hls = new Hls({ liveSyncDurationCount: 4 });
+    const liveSyncDurationCount = nowPlayingStation?.liveSyncSegments ?? 4;
+    const player = hls = new Hls({ liveSyncDurationCount });
     hlsReady = false;
     player.on(Hls.Events.MANIFEST_PARSED, () => {
         if (hls !== player) return;

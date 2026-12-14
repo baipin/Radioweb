@@ -107,7 +107,9 @@ function buildUpstreamHeaders(req, target) {
   headers.set('Accept', getRequestHeader(req, 'accept') || '*/*');
   headers.set('Accept-Language', getRequestHeader(req, 'accept-language') || 'zh-CN,zh;q=0.9,en;q=0.8');
   headers.set('Cache-Control', 'no-cache');
-  headers.set('Referer', target.origin);
+  const hubeiRadio = target.origin === 'https://live21-cjy.hbtv.com.cn' &&
+    target.pathname.startsWith('/new-hbfm/');
+  headers.set('Referer', hubeiRadio ? 'https://news.hbtv.com.cn/' : target.origin);
 
   const range = getRequestHeader(req, 'range');
   if (range) {
