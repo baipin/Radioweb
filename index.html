@@ -914,7 +914,7 @@ let nowPlayingRequest = null;
 
 function showLiveStatus(programme, track) {
     const translations = window.translations?.[window.currentLanguage || 'zh-CN'];
-    const details = [programme && `${translations?.status_programme || '当前节目：'}${programme}`, track].filter(Boolean);
+    const details = [programme && `${translations?.status_programme || '正在播出：'}${programme}`, track].filter(Boolean);
     if (details.length === 0) {
         const text = translations?.status_playing || '正在直播';
         if (statusText.innerText !== text) statusText.innerText = text;
@@ -1434,7 +1434,7 @@ function loadSource(url, isM3U8) {
         </div>
     </div>
 </footer>
-<script src="js/languages.js?v=2"></script>
+<script src="js/languages.js?v=3"></script>
 <script>
     (function fixExampleLink() {
         function initExampleLink() {
