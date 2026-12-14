@@ -1012,8 +1012,8 @@ function stopNowPlaying() {
     nowPlayingRequest = null;
 }
 
-function startNowPlaying() {
-    if (!nowPlayingStation || nowPlayingRequest || window.AndroidBridge) return;
+function startNowPlaying(nativePlayback = false) {
+    if (!nowPlayingStation || nowPlayingRequest || (window.AndroidBridge && !nativePlayback)) return;
 
     const request = new AbortController();
     const { url } = nowPlayingStation;
@@ -1086,6 +1086,36 @@ function startNowPlaying() {
     }
 }
 
+function syncNativePlayback(state, url, name, status) {
+    if (!window.AndroidBridge || !url) return;
+    url = migrateLiveUrl(url);
+    if (nowPlayingStation && nowPlayingStation.url !== url && state !== 'playing') return;
+
+    if (nowPlayingStation?.url !== url) {
+        stopNowPlaying();
+        const station = typeof radioStations === 'undefined'
+            ? undefined
+            : radioStations.find(item => item.url === url);
+        nowPlayingStation = station || { url };
+        currentUrl = url;
+        document.getElementById('current-name').textContent = name;
+        document.getElementById('player-logo').innerHTML = getLogoHTML(station?.logo, name);
+        updateFavBtnState();
+    }
+
+    const playing = state === 'playing';
+    const buffering = state === 'buffering';
+    masterBtn.icon = playing || buffering ? 'pause' : 'play_arrow';
+    waveAnim.style.display = playing ? 'flex' : 'none';
+    if (playing) {
+        if (!statusText.firstElementChild) showLiveStatus();
+        startNowPlaying(true);
+    } else if (!buffering || !statusText.firstElementChild) {
+        if (!buffering) stopNowPlaying();
+        statusText.textContent = status;
+    }
+}
+
 function isHlsSource(url) {
     return url.includes('.m3u8') || /[?&]type=hls(?:[&#]|$)/i.test(url);
 }
@@ -1152,6 +1182,12 @@ function play(s, el) {
     statusText.innerText = "缓冲中...";   // 强制显示缓冲中
     masterBtn.icon = "pause";              // 切换时先显示暂停图标（表示正在加载）
     waveAnim.style.display = "none";
+
+    if (window.AndroidBridge?.toggleStream) {
+        updateFavBtnState();
+        window.AndroidBridge.onStationChanged(s.name, s.url, s.logo || "");
+        return;
+    }
 
     // 先停止当前播放
     if (!audio.paused) {
