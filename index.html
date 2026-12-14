@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/mdui@2.0.3/mdui.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="js/radio.js?v=2"></script>
+    <script src="js/radio.js?v=3"></script>
 
     <style>
     :root {
@@ -630,6 +630,10 @@
        
         function migrateLiveUrl(url) {
             const oldEndpoint = 'https://radioback.baipon.com/api/live?';
+            const replacement = typeof radioStations !== 'undefined' && typeof url === 'string'
+                ? radioStations.find(station => station.fallbackUrl === url)
+                : undefined;
+            if (replacement) return replacement.url;
             return typeof url === 'string' && url.startsWith(oldEndpoint)
                 ? 'https://radio.baipon.com/api/live?' + url.slice(oldEndpoint.length)
                 : url;
@@ -899,13 +903,16 @@ function updateSearchResultCount(shown, total) {
             refresh();
         }
 
-        let isRetrying = false; 
-
 let isSwitching = false;
 let wantsPlayback = false;
 let playbackAttempt = 0;
 let hlsReady = false;
 let sourceFailed = false;
+let activeSource = '';
+let reconnectTimer;
+let stallTimer;
+let reconnectAttempts = 0;
+let playbackStartedAt = 0;
 let nowPlayingStation = null;
 let nowPlayingRequest = null;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1083,21 +1090,58 @@ function isHlsSource(url) {
     return url.includes('.m3u8') || /[?&]type=hls(?:[&#]|$)/i.test(url);
 }
 
+function playbackUrl(url) {
+    return url.startsWith('http://') ? `/api/proxy?url=${encodeURIComponent(url)}` : url;
+}
+
+function clearRecovery() {
+    clearTimeout(reconnectTimer);
+    clearTimeout(stallTimer);
+    reconnectTimer = undefined;
+    stallTimer = undefined;
+}
+
+function reconnectLive() {
+    if (!wantsPlayback || reconnectTimer || window.AndroidBridge) return;
+    clearRecovery();
+    stopNowPlaying();
+    if (playbackStartedAt && performance.now() - playbackStartedAt >= 10_000) reconnectAttempts = 0;
+    playbackStartedAt = 0;
+    sourceFailed = true;
+    if (reconnectAttempts >= 3) {
+        wantsPlayback = false;
+        isSwitching = false;
+        audio.pause();
+        updatePlayUI(false);
+        statusText.innerText = "频道暂时不可用";
+        return;
+    }
+
+    const attempt = ++reconnectAttempts;
+    const fallback = nowPlayingStation?.fallbackUrl;
+    const source = fallback && attempt === 1 ? fallback : currentUrl;
+    const target = attempt === 2 && source.startsWith('https://')
+        ? `/api/proxy?url=${encodeURIComponent(source)}`
+        : playbackUrl(source);
+    isSwitching = true;
+    statusText.innerText = "正在重新连接...";
+    reconnectTimer = setTimeout(() => {
+        reconnectTimer = undefined;
+        if (wantsPlayback) loadSource(target, isHlsSource(source));
+    }, 600 * attempt);
+}
+
 function play(s, el) {
+    clearRecovery();
+    reconnectAttempts = 0;
+    playbackStartedAt = 0;
     stopNowPlaying();
     nowPlayingStation = typeof s.url === 'string' ? s : null;
-    let targetUrl = s.url;
-    isRetrying = false;
     isSwitching = true;
     wantsPlayback = true;
     playbackAttempt++;
 
-    if (targetUrl.startsWith('http://')) {
-        targetUrl = `/api/proxy?url=${encodeURIComponent(targetUrl)}`;
-        isRetrying = true;
-    }
-
-    currentUrl = targetUrl;
+    currentUrl = s.url;
     
     // UI立即更新
     document.querySelectorAll('.radio-item').forEach(i => i.classList.remove('active'));
@@ -1113,7 +1157,7 @@ function play(s, el) {
     if (!audio.paused) {
         audio.pause();
     }
-    loadSource(targetUrl, isHlsSource(s.url));
+    loadSource(playbackUrl(s.url), isHlsSource(s.url));
     updateFavBtnState();
 
     if (window.AndroidBridge) {
@@ -1123,24 +1167,11 @@ function play(s, el) {
 
 audio.onerror = function() {
     sourceFailed = true;
-    if (!currentUrl || !wantsPlayback) return;
-
-    stopNowPlaying();
-    if (!isRetrying) {
-        isRetrying = true;
-        statusText.innerText = "切换代理模式中...";
-        const proxyUrl = `/api/proxy?url=${encodeURIComponent(currentUrl)}`;
-        loadSource(proxyUrl, isHlsSource(currentUrl));
-    } else {
-        wantsPlayback = false;
-        isSwitching = false;
-        updatePlayUI(false);
-        statusText.innerText = "频道暂时不可用";
-    }
+    if (currentUrl) reconnectLive();
 };
 
 function startAudio() {
-    if (!wantsPlayback || (hls && !hlsReady)) return;
+    if (!wantsPlayback || reconnectTimer || (hls && !hlsReady)) return;
 
     const attempt = ++playbackAttempt;
     audio.play()?.catch(error => {
@@ -1155,9 +1186,12 @@ function startAudio() {
 }
 
 function loadSource(url, isM3U8) {
+    activeSource = url;
     isSwitching = true;
     sourceFailed = false;
     playbackAttempt++;
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(reconnectLive, 12_000);
     if (hls) {
         const previous = hls;
         hls = null;
@@ -1170,7 +1204,7 @@ function loadSource(url, isM3U8) {
         return;
     }
 
-    const player = hls = new Hls();
+    const player = hls = new Hls({ liveSyncDurationCount: 4 });
     hlsReady = false;
     player.on(Hls.Events.MANIFEST_PARSED, () => {
         if (hls !== player) return;
@@ -1326,6 +1360,8 @@ function loadSource(url, isM3U8) {
             }
             if (wantsPlayback) {
                 wantsPlayback = false;
+                clearRecovery();
+                playbackStartedAt = 0;
                 isSwitching = false;
                 playbackAttempt++;
                 audio.pause();
@@ -1338,9 +1374,10 @@ function loadSource(url, isM3U8) {
             masterBtn.icon = "pause";
             statusText.innerText = "缓冲中...";
             if (sourceFailed) {
-                isRetrying = currentUrl.startsWith('/api/proxy?');
-                loadSource(currentUrl, isHlsSource(currentUrl));
+                reconnectAttempts = 0;
+                loadSource(activeSource || playbackUrl(currentUrl), isHlsSource(currentUrl));
             } else {
+                stallTimer = setTimeout(reconnectLive, 12_000);
                 startAudio();
             }
         };
@@ -1360,26 +1397,33 @@ function loadSource(url, isM3U8) {
         }
         
         audio.onplaying = () => {
-            if (!wantsPlayback) {
+            if (!wantsPlayback || reconnectTimer) {
                 audio.pause();
                 return;
             }
+            clearRecovery();
+            playbackStartedAt ||= performance.now();
             isSwitching = false;
             updatePlayUI(true);
         };
         
         audio.onpause = () => {
-            if (isSwitching || !audio.paused || !wantsPlayback) return;
+            if (isSwitching || audio.ended || !audio.paused || !wantsPlayback) return;
             wantsPlayback = false;
+            clearRecovery();
             playbackAttempt++;
             updatePlayUI(false);
         };
         
         audio.onwaiting = () => {
+            if (wantsPlayback && !stallTimer && !reconnectTimer) {
+                stallTimer = setTimeout(reconnectLive, 12_000);
+            }
             if (wantsPlayback && !statusText.firstElementChild) {
                 statusText.innerText = "缓冲中...";
             }
         };
+        audio.onended = reconnectLive;
         
         masterBtn.onclick = (e) => {
             e.preventDefault();

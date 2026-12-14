@@ -1,15 +1,14 @@
 import { yuntingHeaders } from '../lib/yunting.js';
 
-const CATALOG_QUERY = 'categoryId=0&provinceCode=0';
-const CATALOG_URL = `https://ytmsout.radio.cn/web/appBroadcast/list?${CATALOG_QUERY}`;
+const CATALOG_URL = 'https://ytmsout.radio.cn/web/appBroadcast/list';
 const STREAM_FIELDS = ['playUrlMulti', 'mp3PlayUrlHigh', 'mp3PlayUrlLow', 'playUrlLow'];
 
-let catalog;
-let pendingCatalog;
+const catalogs = new Map();
 
-async function fetchCatalog() {
-  const response = await fetch(CATALOG_URL, {
-    headers: yuntingHeaders(CATALOG_QUERY),
+async function fetchCatalog(province) {
+  const query = `categoryId=0&provinceCode=${province}`;
+  const response = await fetch(`${CATALOG_URL}?${query}`, {
+    headers: yuntingHeaders(query),
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error(`央广目录 HTTP ${response.status}`);
@@ -22,15 +21,23 @@ async function fetchCatalog() {
   const channels = result.data.filter(item => typeof item?.title === 'string' && item.title.trim());
   if (channels.length === 0) throw new Error('央广目录为空');
 
-  catalog = { channels, expiresAt: Date.now() + 30_000 };
   return channels;
 }
 
-async function getCatalog() {
-  if (catalog && catalog.expiresAt > Date.now()) return catalog.channels;
-
-  pendingCatalog ??= fetchCatalog().finally(() => { pendingCatalog = undefined; });
-  return pendingCatalog;
+async function getCatalog(province) {
+  let entry = catalogs.get(province);
+  if (!entry || entry.expiresAt <= Date.now()) {
+    entry = { expiresAt: Infinity };
+    entry.channels = fetchCatalog(province).then(channels => {
+      entry.expiresAt = Date.now() + 30_000;
+      return channels;
+    }, error => {
+      catalogs.delete(province);
+      throw error;
+    });
+    catalogs.set(province, entry);
+  }
+  return entry.channels;
 }
 
 function getPlaylists(channel) {
@@ -83,12 +90,15 @@ export default async function handler(req, res) {
     return fail(res, 405, '仅支持 GET 请求');
   }
 
-  const name = new URL(req.url, 'https://radio.baipon.com').searchParams.get('name')?.trim();
+  const { searchParams } = new URL(req.url, 'https://radio.baipon.com');
+  const name = searchParams.get('name')?.trim();
   if (!name) return fail(res, 400, '请提供频道名称');
+  const province = searchParams.get('province') || '0';
+  if (province !== '0' && province !== '110000') return fail(res, 400, '不支持的地区');
 
   let channels;
   try {
-    channels = await getCatalog();
+    channels = await getCatalog(province);
   } catch (error) {
     console.error(error);
     return fail(res, 502, '央广频道目录暂不可用');
