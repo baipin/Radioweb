@@ -47,14 +47,19 @@ async function rthkProgramme(channel, now) {
 }
 
 async function commercialProgramme(channel, now) {
-  const response = await fetchPage(`https://www.881903.com/live/${channel}`);
-  const html = await response.text();
-  // The public live page serializes the timetable as JSON inside its player data.
-  const list = html.match(/"timetableList"\s*:\s*(\[[\s\S]*?\])\s*,\s*"serverTimestamp"/)?.[1];
-  if (!list) return null;
-  return JSON.parse(list).find(item =>
-    containsTime(item.start_ts * 1000, item.end_ts * 1000, now)
-  )?.program_name;
+  const url = `https://www.881903.com/live/${channel}`;
+  const date = new Date(now + HONG_KONG_OFFSET).toISOString().slice(0, 10);
+  for (const page of [url, `${url}?date=${date}`]) {
+    const html = await (await fetchPage(page)).text();
+    // The public live page serializes its timetable inside the player data.
+    const list = html.match(/"timetableList"\s*:\s*(\[[\s\S]*?\])\s*,\s*"serverTimestamp"/)?.[1];
+    if (!list) continue;
+    const current = JSON.parse(list).find(item =>
+      containsTime(item.start_ts * 1000, item.end_ts * 1000, now)
+    );
+    if (current) return current.program_name;
+  }
+  return null;
 }
 
 async function metroProgramme(channel, now) {

@@ -214,24 +214,15 @@
     .nav-content span, #current-name, #play-status { color: #1f1f1f !important; }
     .mdui-theme-dark .nav-content span, .mdui-theme-dark #current-name, .mdui-theme-dark #play-status { color: #ffffff !important; }
     #play-status { position: relative; overflow: hidden; }
-    .live-detail { line-height: 1.5; }
+    .live-detail { height: 1.5em; line-height: 1.5; overflow: hidden; }
     .live-detail__line {
         display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
+        white-space: normal;
     }
     .live-detail__previous { position: absolute; inset: 0 0 auto; line-height: 1.5; }
-    .live-detail--scroll { height: 1.5em; overflow: hidden; }
-    .live-detail--scroll .live-detail__rows { animation: live-detail-scroll 10s infinite; }
-    @keyframes live-detail-scroll {
-        0%, 43% { transform: translateY(0); }
-        50%, 93% { transform: translateY(-33.3333%); }
-        100% { transform: translateY(-66.6667%); }
-    }
     @media (prefers-reduced-motion: reduce) {
-        .live-detail--scroll { height: auto; }
-        .live-detail--scroll .live-detail__rows { animation: none; }
+        .live-detail { height: auto; }
         .live-detail__line[aria-hidden="true"] { display: none; }
     }
 
@@ -913,6 +904,39 @@ function updateSearchResultCount(shown, total) {
 let isSwitching = false;   // 新增：切换状态锁
 let nowPlayingStation = null;
 let nowPlayingRequest = null;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function updateLiveScroll() {
+    const viewport = statusText.querySelector('.live-detail');
+    const rows = viewport?.firstElementChild;
+    if (!rows || typeof rows.animate !== 'function') return;
+
+    const height = viewport.getBoundingClientRect().height;
+    const lineHeight = parseFloat(getComputedStyle(viewport).lineHeight);
+    const contentHeight = rows.lastElementChild.offsetTop - rows.firstElementChild.offsetTop;
+    const visibleLines = Math.round(contentHeight / lineHeight);
+    const layout = `${lineHeight}:${visibleLines}:${reducedMotion.matches}`;
+    if (rows.dataset.layout === layout) return;
+    rows.dataset.layout = layout;
+    for (const animation of rows.getAnimations()) animation.cancel();
+    if (reducedMotion.matches || height === 0 || visibleLines <= 1) return;
+
+    const hold = 2700;
+    const slide = 360;
+    const duration = visibleLines * (hold + slide);
+    const frames = [];
+    for (let line = 0; line < visibleLines; line++) {
+        const transform = `translateY(${-line * lineHeight}px)`;
+        const start = line * (hold + slide);
+        frames.push({ transform, offset: start / duration });
+        frames.push({ transform, offset: (start + hold) / duration, easing: 'ease-in-out' });
+    }
+    frames.push({ transform: `translateY(${-visibleLines * lineHeight}px)`, offset: 1 });
+    rows.animate(frames, { duration, iterations: Infinity });
+}
+
+new ResizeObserver(updateLiveScroll).observe(statusText);
+reducedMotion.addEventListener('change', updateLiveScroll);
 
 function showLiveStatus(programme, track) {
     const translations = window.translations?.[window.currentLanguage || 'zh-CN'];
@@ -927,7 +951,7 @@ function showLiveStatus(programme, track) {
     const displayed = statusText.firstElementChild;
     if (displayed?.dataset.details === key) return;
     const slideIn = !displayed && statusText.innerText === liveText &&
-        typeof statusText.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        typeof statusText.animate === 'function' && !reducedMotion.matches;
 
     const viewport = displayed || document.createElement('div');
     viewport.className = 'live-detail';
@@ -941,16 +965,13 @@ function showLiveStatus(programme, track) {
         line.title = text;
         rows.append(line);
     }
-    if (details.length === 2) {
-        viewport.classList.add('live-detail--scroll');
-        const repeat = rows.firstElementChild.cloneNode(true);
-        repeat.setAttribute('aria-hidden', 'true');
-        rows.append(repeat);
-    }
+    const repeat = rows.firstElementChild.cloneNode(true);
+    repeat.setAttribute('aria-hidden', 'true');
+    rows.append(repeat);
     viewport.replaceChildren(rows);
-    if (displayed) return;
+    if (!displayed) statusText.replaceChildren(viewport);
+    updateLiveScroll();
 
-    statusText.replaceChildren(viewport);
     if (slideIn) {
         const previous = document.createElement('span');
         previous.className = 'live-detail__line live-detail__previous';
@@ -976,6 +997,7 @@ function startNowPlaying() {
     const { nowPlaying, programme, url } = nowPlayingStation;
     nowPlayingRequest = request;
     let currentProgramme;
+    let programmeUpdatedAt = 0;
     let publishedTrack;
     let recognizedTrack;
     let recognitionStarted = false;
@@ -1014,7 +1036,12 @@ function startNowPlaying() {
     }
     if (programme) {
         poll(30_000, () => `/api/programme?station=${encodeURIComponent(programme)}`, result => {
-            currentProgramme = clean(result?.programme);
+            if (result) {
+                currentProgramme = clean(result.programme);
+                programmeUpdatedAt = Date.now();
+            } else if (Date.now() - programmeUpdatedAt >= 60_000) {
+                currentProgramme = '';
+            }
         });
     }
     if (nowPlaying) {
@@ -1277,7 +1304,7 @@ function loadSource(url, isM3U8) {
             if (isPlaying) {
                 masterBtn.icon = "pause";
                 waveAnim.style.display = "flex";
-                if (!nowPlayingRequest) showLiveStatus();
+                if (!statusText.firstElementChild) showLiveStatus();
                 startNowPlaying();
             } else {
                 stopNowPlaying();
@@ -1305,8 +1332,7 @@ function loadSource(url, isM3U8) {
         
         // 加载中事件（更早显示缓冲）
         audio.onwaiting = () => {
-            if (!isSwitching) {
-                stopNowPlaying();
+            if (!isSwitching && !statusText.firstElementChild) {
                 statusText.innerText = "缓冲中...";
             }
         };
