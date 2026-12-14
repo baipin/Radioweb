@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/mdui@2.0.3/mdui.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="js/radio.js"></script>
+    <script src="js/radio.js?v=2"></script>
 
     <style>
     :root {
@@ -911,27 +911,38 @@ function updateLiveScroll() {
     const rows = viewport?.firstElementChild;
     if (!rows || typeof rows.animate !== 'function') return;
 
-    const height = viewport.getBoundingClientRect().height;
-    const lineHeight = parseFloat(getComputedStyle(viewport).lineHeight);
-    const contentHeight = rows.lastElementChild.offsetTop - rows.firstElementChild.offsetTop;
-    const visibleLines = Math.round(contentHeight / lineHeight);
-    const layout = `${lineHeight}:${visibleLines}:${reducedMotion.matches}`;
+    const lineHeight = viewport.getBoundingClientRect().height;
+    if (!lineHeight) return;
+    const top = rows.firstElementChild.getBoundingClientRect().top;
+    const offsets = [];
+    for (const item of rows.children) {
+        const box = item.getBoundingClientRect();
+        const start = box.top - top;
+        if (item === rows.lastElementChild) {
+            offsets.push(start);
+            break;
+        }
+        const lines = Math.max(1, Math.round(box.height / lineHeight));
+        for (let line = 0; line < lines; line++) offsets.push(start + line * lineHeight);
+    }
+    const layout = `${offsets.map(value => value.toFixed(2)).join(',')}:${reducedMotion.matches}`;
     if (rows.dataset.layout === layout) return;
     rows.dataset.layout = layout;
     for (const animation of rows.getAnimations()) animation.cancel();
-    if (reducedMotion.matches || height === 0 || visibleLines <= 1) return;
+    const pages = offsets.length - 1;
+    if (reducedMotion.matches || pages <= 1) return;
 
     const hold = 2700;
     const slide = 360;
-    const duration = visibleLines * (hold + slide);
+    const duration = pages * (hold + slide);
     const frames = [];
-    for (let line = 0; line < visibleLines; line++) {
-        const transform = `translateY(${-line * lineHeight}px)`;
-        const start = line * (hold + slide);
+    for (let page = 0; page < pages; page++) {
+        const transform = `translateY(${-offsets[page]}px)`;
+        const start = page * (hold + slide);
         frames.push({ transform, offset: start / duration });
         frames.push({ transform, offset: (start + hold) / duration, easing: 'ease-in-out' });
     }
-    frames.push({ transform: `translateY(${-visibleLines * lineHeight}px)`, offset: 1 });
+    frames.push({ transform: `translateY(${-offsets[pages]}px)`, offset: 1 });
     rows.animate(frames, { duration, iterations: Infinity });
 }
 
@@ -994,14 +1005,18 @@ function startNowPlaying() {
     if (!nowPlayingStation || nowPlayingRequest || window.AndroidBridge) return;
 
     const request = new AbortController();
-    const { nowPlaying, programme, url } = nowPlayingStation;
+    const { url } = nowPlayingStation;
+    const builtInStation = typeof radioStations === 'undefined'
+        ? undefined
+        : radioStations.find(station => station.url === url);
+    const nowPlaying = nowPlayingStation.nowPlaying || builtInStation?.nowPlaying;
+    const programme = nowPlayingStation.programme || builtInStation?.programme;
     nowPlayingRequest = request;
     let currentProgramme;
     let programmeUpdatedAt = 0;
     let publishedTrack;
     let recognizedTrack;
     let recognitionStarted = false;
-    const builtInStream = radioStations.some(station => station.url === url);
     const render = () => showLiveStatus(currentProgramme, publishedTrack || recognizedTrack);
 
     function poll(interval, query, onResult) {
@@ -1028,7 +1043,7 @@ function startNowPlaying() {
 
     const clean = value => typeof value === 'string' ? value.trim() : '';
     function startRecognition() {
-        if (!builtInStream || recognitionStarted) return;
+        if (!builtInStation || recognitionStarted) return;
         recognitionStarted = true;
         poll(60_000, () => publishedTrack ? null : `/api/recognize?url=${encodeURIComponent(url)}`, result => {
             recognizedTrack = clean(result?.track);
