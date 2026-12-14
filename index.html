@@ -213,6 +213,25 @@
 
     .nav-content span, #current-name, #play-status { color: #1f1f1f !important; }
     .mdui-theme-dark .nav-content span, .mdui-theme-dark #current-name, .mdui-theme-dark #play-status { color: #ffffff !important; }
+    .live-detail { line-height: 1.5; }
+    .live-detail__line {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .live-detail--scroll { height: 1.5em; overflow: hidden; }
+    .live-detail--scroll .live-detail__rows { animation: live-detail-scroll 10s infinite; }
+    @keyframes live-detail-scroll {
+        0%, 43% { transform: translateY(0); }
+        50%, 93% { transform: translateY(-33.3333%); }
+        100% { transform: translateY(-66.6667%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .live-detail--scroll { height: auto; }
+        .live-detail--scroll .live-detail__rows { animation: none; }
+        .live-detail__line[aria-hidden="true"] { display: none; }
+    }
 
         /* 对话框主题随系统切换 */
     #station-dialog[theme="dark"] {
@@ -893,9 +912,38 @@ let isSwitching = false;   // 新增：切换状态锁
 let nowPlayingStation = null;
 let nowPlayingRequest = null;
 
-function showLiveStatus(track) {
-    const text = track || window.translations?.[window.currentLanguage || 'zh-CN']?.status_playing || "正在直播";
-    if (statusText.innerText !== text) statusText.innerText = text;
+function showLiveStatus(programme, track) {
+    const translations = window.translations?.[window.currentLanguage || 'zh-CN'];
+    const details = [programme && `${translations?.status_programme || '节目'} · ${programme}`, track].filter(Boolean);
+    if (details.length === 0) {
+        const text = translations?.status_playing || '正在直播';
+        if (statusText.innerText !== text) statusText.innerText = text;
+        return;
+    }
+
+    const key = JSON.stringify(details);
+    if (statusText.firstElementChild?.dataset.details === key) return;
+
+    const viewport = document.createElement('div');
+    viewport.className = 'live-detail';
+    viewport.dataset.details = key;
+    const rows = document.createElement('div');
+    rows.className = 'live-detail__rows';
+    for (const text of details) {
+        const line = document.createElement('span');
+        line.className = 'live-detail__line';
+        line.textContent = text;
+        line.title = text;
+        rows.append(line);
+    }
+    if (details.length === 2) {
+        viewport.classList.add('live-detail--scroll');
+        const repeat = rows.firstElementChild.cloneNode(true);
+        repeat.setAttribute('aria-hidden', 'true');
+        rows.append(repeat);
+    }
+    viewport.append(rows);
+    statusText.replaceChildren(viewport);
 }
 
 function stopNowPlaying() {
@@ -907,30 +955,59 @@ function startNowPlaying() {
     if (!nowPlayingStation || nowPlayingRequest || window.AndroidBridge) return;
 
     const request = new AbortController();
-    const { nowPlaying, recognizeTrack } = nowPlayingStation;
+    const { nowPlaying, programme, url } = nowPlayingStation;
     nowPlayingRequest = request;
-    let timer;
-    request.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+    let currentProgramme;
+    let publishedTrack;
+    let recognizedTrack;
+    let recognitionStarted = false;
+    const builtInStream = radioStations.some(station => station.url === url);
+    const render = () => showLiveStatus(currentProgramme, publishedTrack || recognizedTrack);
 
-    async function poll() {
-        let track;
-        try {
-            const endpoint = nowPlaying ? 'now-playing' : 'recognize';
-            const key = nowPlaying || recognizeTrack;
-            const response = await fetch(`/api/${endpoint}?station=${encodeURIComponent(key)}`, {
-                signal: request.signal,
-            });
-            if (response.ok) ({ track } = await response.json());
-        } catch {
-            // 台标和播放状态独立于曲目查询。
+    function poll(interval, query, onResult) {
+        let timer;
+        request.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+        async function refresh() {
+            let result;
+            try {
+                const path = query();
+                if (path) {
+                    const response = await fetch(path, { signal: request.signal });
+                    if (response.ok) result = await response.json();
+                }
+            } catch {
+                // A metadata source can be unavailable while audio is playing.
+            }
+            if (request.signal.aborted) return;
+            onResult(result);
+            render();
+            timer = setTimeout(refresh, interval);
         }
-
-        if (request.signal.aborted) return;
-        showLiveStatus(typeof track === 'string' && track.trim());
-        timer = setTimeout(poll, nowPlaying ? 20_000 : 60_000);
+        refresh();
     }
 
-    poll();
+    const clean = value => typeof value === 'string' ? value.trim() : '';
+    function startRecognition() {
+        if (!builtInStream || recognitionStarted) return;
+        recognitionStarted = true;
+        poll(60_000, () => publishedTrack ? null : `/api/recognize?url=${encodeURIComponent(url)}`, result => {
+            recognizedTrack = clean(result?.track);
+        });
+    }
+    if (programme) {
+        poll(30_000, () => `/api/programme?station=${encodeURIComponent(programme)}`, result => {
+            currentProgramme = clean(result?.programme);
+        });
+    }
+    if (nowPlaying) {
+        poll(20_000, () => `/api/now-playing?station=${encodeURIComponent(nowPlaying)}`, result => {
+            publishedTrack = clean(result?.track);
+            if (publishedTrack) recognizedTrack = '';
+            else startRecognition();
+        });
+    } else {
+        startRecognition();
+    }
 }
 
 function isHlsSource(url) {
@@ -939,7 +1016,7 @@ function isHlsSource(url) {
 
 function play(s, el) {
     stopNowPlaying();
-    nowPlayingStation = s.nowPlaying || s.recognizeTrack ? s : null;
+    nowPlayingStation = typeof s.url === 'string' ? s : null;
     let targetUrl = s.url;
     isRetrying = false;
     isSwitching = true;        // 标记正在切换

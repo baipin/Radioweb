@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/recognize.py": {
-      "maxDuration": 45
+      "maxDuration": 45,
+      "includeFiles": "js/radio.js"
     }
   }
 }

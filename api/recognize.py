@@ -1,5 +1,6 @@
 import asyncio
 import io
+import ipaddress
 import json
 import logging
 import re
@@ -7,22 +8,18 @@ import threading
 import time
 import wave
 from concurrent.futures import Future
+from contextlib import asynccontextmanager
 from http.server import BaseHTTPRequestHandler
-from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
+from pathlib import Path
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 import aiohttp
 import av
 from shazamio import Shazam
 
-STATIONS = {
-    'cnr-music': ('cnr', '音乐之声'),
-    'cnr-golden': ('cnr', '经典音乐广播'),
-    'beijing-music': ('hls', 'https://brtv-radiolive.rbc.cn/alive/fm974.m3u8'),
-    'cbs-music': ('hls', 'https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8'),
-    'shonan': ('stream', 'https://shonanbeachfm.out.airtime.pro/shonanbeachfm_a'),
-    'ottava': ('stream', 'https://ottava2.out.airtime.pro/ottava2_a'),
-    'ashiya': ('stream', 'https://s3.radio.co/sc8d895604/listen'),
-}
+catalog = (Path(__file__).resolve().parent.parent / 'js' / 'radio.js').read_text(encoding='utf-8')
+STATIONS = set(re.findall(r'\burl:\s*"(https?://[^"]+)"', catalog))
+STATION_KEYS = dict(re.findall(r'\brecognizeTrack:\s*"([^"]+)"[^\n]*?\burl:\s*"([^"]+)"', catalog))
 
 RECOGNITION_INTERVAL = 60
 MAX_SAMPLE_BYTES = 750_000
@@ -31,85 +28,137 @@ cache = {}
 cache_lock = threading.Lock()
 
 
-async def read_stream(session, url, limit, truncate=False):
-    async with session.get(url, allow_redirects=False) as response:
-        if response.status != 200:
-            raise ValueError('Stream unavailable')
-        if truncate:
-            header = response.headers.get('icy-br', '').split(',')[0].strip()
-            kbps = int(header) if header.isdecimal() and 32 <= int(header) <= 320 else 128
-            limit = min(limit, kbps * 1000 * 7 // 8)
-
-        chunks = bytearray()
-        while len(chunks) < limit:
-            chunk = await response.content.read(min(65_536, limit - len(chunks)))
-            if not chunk:
-                return bytes(chunks)
-            chunks.extend(chunk)
-        if not truncate and await response.content.read(1):
-            raise ValueError('Sample too large')
-        return bytes(chunks)
+class PublicResolver(aiohttp.ThreadedResolver):
+    async def resolve(self, host, port=0, family=0):
+        records = await super().resolve(host, port, family)
+        public = [record for record in records if public_address(ipaddress.ip_address(record['host']))]
+        if not public:
+            raise OSError('Radio stream must resolve to a public address')
+        return public
 
 
-async def cnr_playlist(session, name):
-    query = urlencode({'name': name, 'type': 'hls'})
-    async with session.get(f'https://radio.baipon.com/api/live?{query}', allow_redirects=False) as response:
-        location = response.headers.get('Location', '')
-        url = urlsplit(location)
-        if (response.status != 302 or url.scheme != 'https' or
-                not (url.hostname or '').endswith('.radio.cn') or url.port or
-                url.username or url.password):
-            raise ValueError('CNR playlist unavailable')
-        return location
+def public_address(address):
+    return address.is_global and not address.is_multicast and not address.is_reserved
 
 
-def playlist_url(reference, playlist):
-    url = urljoin(playlist, reference)
+def validate_url(url):
     parts = urlsplit(url)
-    if (parts.scheme, parts.netloc) != ('https', urlsplit(playlist).netloc):
-        raise ValueError('Unexpected playlist URL')
-    return url
+    if parts.scheme not in ('http', 'https') or not parts.hostname or parts.username or parts.password:
+        raise ValueError('Invalid radio stream URL')
+    try:
+        address = ipaddress.ip_address(parts.hostname)
+    except ValueError:
+        return
+    if not public_address(address):
+        raise ValueError('Radio stream must use a public address')
 
 
-async def hls_sample(session, playlist):
+@asynccontextmanager
+async def open_stream(session, url):
+    for _ in range(5):
+        validate_url(url)
+        async with session.get(url, allow_redirects=False) as response:
+            location = response.headers.get('Location')
+            if response.status in (301, 302, 303, 307, 308) and location:
+                url = urljoin(str(response.url), location)
+                continue
+            if response.status != 200:
+                raise ValueError('Stream unavailable')
+            yield response
+            return
+    raise ValueError('Too many stream redirects')
+
+
+async def read_bytes(response, limit, truncate=False):
+    chunks = bytearray()
+    while len(chunks) < limit:
+        chunk = await response.content.read(min(65_536, limit - len(chunks)))
+        if not chunk:
+            return bytes(chunks)
+        chunks.extend(chunk)
+    if not truncate and await response.content.read(1):
+        raise ValueError('Sample too large')
+    return bytes(chunks)
+
+
+async def read_stream(session, url, limit):
+    async with open_stream(session, url) as response:
+        return await read_bytes(response, limit), str(response.url)
+
+
+async def hls_sample(session, playlist, manifest):
     for _ in range(3):
-        manifest = (await read_stream(session, playlist, 128_000)).decode('utf-8-sig').strip()
+        manifest = manifest.decode('utf-8-sig').strip()
         if not manifest.startswith('#EXTM3U') or re.search(
-            r'^#EXT-X-(?:MAP|KEY|BYTERANGE|DISCONTINUITY)\b', manifest, re.M
+            r'^#EXT-X-(?:KEY|BYTERANGE)\b', manifest, re.M
         ):
             raise ValueError('Unsupported playlist')
 
-        variant = re.search(r'^#EXT-X-STREAM-INF:[^\r\n]+\r?\n([^#\r\n]+)', manifest, re.M)
+        variant = re.search(r'^#EXT-X-MEDIA:TYPE=AUDIO,.*?\bURI="([^"]+)"', manifest, re.M)
+        if not variant:
+            variant = re.search(r'^#EXT-X-STREAM-INF:[^\r\n]+\r?\n([^#\r\n]+)', manifest, re.M)
         if variant:
-            playlist = playlist_url(variant[1], playlist)
+            manifest, playlist = await read_stream(session, urljoin(playlist, variant[1]), 128_000)
             continue
 
-        segments = re.findall(r'^#EXTINF:([\d.]+),[^\r\n]*\r?\n([^#\r\n]+)', manifest, re.M)
+        segments = re.findall(
+            r'^#EXTINF:([\d.]+),[^\r\n]*\r?\n(?:\r?\n|#(?!EXTINF:)[^\r\n]*\r?\n)*([^#\r\n]+)',
+            manifest, re.M,
+        )
         sample = []
         seconds = 0
         for duration, reference in reversed(segments):
             duration = float(duration)
             if seconds >= 7 or seconds + duration > 15 or len(sample) == 12:
                 break
-            sample.append(playlist_url(reference, playlist))
+            sample.append(urljoin(playlist, reference))
             seconds += duration
         if seconds < 4:
             raise ValueError('Playlist sample too short')
 
+        init = re.findall(r'^#EXT-X-MAP:URI="([^"]+)"', manifest, re.M)
+        urls = ([urljoin(playlist, init[-1])] if init else []) + list(reversed(sample))
         async with asyncio.TaskGroup() as tasks:
             downloads = [
-                tasks.create_task(read_stream(session, url, MAX_SAMPLE_BYTES // len(sample)))
-                for url in reversed(sample)
+                tasks.create_task(read_stream(session, url, MAX_SAMPLE_BYTES // len(urls)))
+                for url in urls
             ]
-        return b''.join(download.result() for download in downloads)
+        return b''.join(download.result()[0] for download in downloads)
 
+    raise ValueError('Too many nested playlists')
+
+
+async def audio_sample(session, url):
+    for _ in range(3):
+        async with open_stream(session, url) as response:
+            url = str(response.url)
+            suffix = urlsplit(url).path.lower()
+            content_type = response.headers.get('Content-Type', '').lower()
+            if suffix.endswith(('.m3u8', '.m3u', '.pls')) or 'mpegurl' in content_type or 'scpls' in content_type:
+                playlist = await read_bytes(response, 128_000)
+            else:
+                header = response.headers.get('icy-br', '').split(',')[0].strip()
+                kbps = int(header) if header.isdecimal() and 32 <= int(header) <= 320 else 128
+                return await read_bytes(response, kbps * 1000 * 7 // 8, truncate=True)
+
+        text = playlist.decode('utf-8-sig', errors='replace')
+        if '#EXT-X-' in text:
+            return await hls_sample(session, url, playlist)
+        entry = re.search(r'^File\d+=(.+)$', text, re.M | re.I)
+        reference = entry[1].strip() if entry else next(
+            (line.strip() for line in text.splitlines() if line.strip() and not line.startswith('#')), ''
+        )
+        if not reference:
+            raise ValueError('Empty radio playlist')
+        url = urljoin(url, reference)
     raise ValueError('Too many nested playlists')
 
 
 def wav_sample(sample):
     output = io.BytesIO()
     frames_left = SAMPLE_RATE * 10
-    with av.open(io.BytesIO(sample)) as source, wave.open(output, 'wb') as wav:
+    formats = 'aac,mp3,mpegts,mov,flac,ogg,wav,matroska,webm'
+    with av.open(io.BytesIO(sample), options={'format_whitelist': formats}) as source, wave.open(output, 'wb') as wav:
         wav.setparams((1, 2, SAMPLE_RATE, 0, 'NONE', 'not compressed'))
         resampler = av.AudioResampler(format='s16', layout='mono', rate=SAMPLE_RATE)
         try:
@@ -128,15 +177,10 @@ def wav_sample(sample):
     return output.getvalue()
 
 
-async def recognize(station):
-    kind, url = station
-    async with asyncio.timeout(18), aiohttp.ClientSession() as session:
-        if kind == 'cnr':
-            url = await cnr_playlist(session, url)
-        if kind == 'stream':
-            sample = await read_stream(session, url, MAX_SAMPLE_BYTES, truncate=True)
-        else:
-            sample = await hls_sample(session, url)
+async def recognize(url):
+    connector = aiohttp.TCPConnector(resolver=PublicResolver())
+    async with asyncio.timeout(18), aiohttp.ClientSession(connector=connector) as session:
+        sample = await audio_sample(session, url)
 
     wav = wav_sample(sample)
     async with asyncio.timeout(8), Shazam() as shazam:
@@ -159,9 +203,9 @@ def current_track(key):
 
     if fresh:
         try:
-            track = asyncio.run(recognize(STATIONS[key]))
+            track = asyncio.run(recognize(key))
         except Exception as error:
-            logging.warning('Recognition failed for %s (%s)', key, type(error).__name__)
+            logging.warning('Recognition failed for %s (%s)', urlsplit(key).hostname, type(error).__name__)
             track = None
         result.set_result((track, time.monotonic() + RECOGNITION_INTERVAL))
 
@@ -172,7 +216,8 @@ def current_track(key):
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        key = parse_qs(urlsplit(self.path).query).get('station', [None])[0]
+        query = parse_qs(urlsplit(self.path).query)
+        key = query.get('url', [None])[0] or STATION_KEYS.get(query.get('station', [None])[0])
         if key not in STATIONS:
             self.send_error(404)
             return

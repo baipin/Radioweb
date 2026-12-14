@@ -1,27 +1,15 @@
-import { createHash } from 'node:crypto';
+import { yuntingHeaders } from '../lib/yunting.js';
 
 const CATALOG_QUERY = 'categoryId=0&provinceCode=0';
 const CATALOG_URL = `https://ytmsout.radio.cn/web/appBroadcast/list?${CATALOG_QUERY}`;
-// 央广网页播放器公开使用的请求签名参数。
-const WEB_SIGN_KEY = 'f0fc4c668392f9f9a447e48584c214ee';
 const STREAM_FIELDS = ['playUrlMulti', 'mp3PlayUrlHigh', 'mp3PlayUrlLow', 'playUrlLow'];
 
 let catalog;
 let pendingCatalog;
 
 async function fetchCatalog() {
-  const timestamp = Date.now().toString();
-  const sign = createHash('md5')
-    .update(`${CATALOG_QUERY}&timestamp=${timestamp}&key=${WEB_SIGN_KEY}`)
-    .digest('hex').toUpperCase();
   const response = await fetch(CATALOG_URL, {
-    headers: {
-      sign,
-      timestamp,
-      'Content-Type': 'application/json',
-      equipmentId: '0000',
-      platformCode: 'WEB',
-    },
+    headers: yuntingHeaders(CATALOG_QUERY),
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error(`央广目录 HTTP ${response.status}`);
