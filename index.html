@@ -213,6 +213,7 @@
 
     .nav-content span, #current-name, #play-status { color: #1f1f1f !important; }
     .mdui-theme-dark .nav-content span, .mdui-theme-dark #current-name, .mdui-theme-dark #play-status { color: #ffffff !important; }
+    #play-status { position: relative; overflow: hidden; }
     .live-detail { line-height: 1.5; }
     .live-detail__line {
         display: block;
@@ -220,6 +221,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+    .live-detail__previous { position: absolute; inset: 0 0 auto; line-height: 1.5; }
     .live-detail--scroll { height: 1.5em; overflow: hidden; }
     .live-detail--scroll .live-detail__rows { animation: live-detail-scroll 10s infinite; }
     @keyframes live-detail-scroll {
@@ -914,17 +916,20 @@ let nowPlayingRequest = null;
 
 function showLiveStatus(programme, track) {
     const translations = window.translations?.[window.currentLanguage || 'zh-CN'];
+    const liveText = translations?.status_playing || '正在直播';
     const details = [programme && `${translations?.status_programme || '正在播出：'}${programme}`, track].filter(Boolean);
     if (details.length === 0) {
-        const text = translations?.status_playing || '正在直播';
-        if (statusText.innerText !== text) statusText.innerText = text;
+        if (statusText.innerText !== liveText) statusText.innerText = liveText;
         return;
     }
 
     const key = JSON.stringify(details);
-    if (statusText.firstElementChild?.dataset.details === key) return;
+    const displayed = statusText.firstElementChild;
+    if (displayed?.dataset.details === key) return;
+    const slideIn = !displayed && statusText.innerText === liveText &&
+        typeof statusText.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const viewport = document.createElement('div');
+    const viewport = displayed || document.createElement('div');
     viewport.className = 'live-detail';
     viewport.dataset.details = key;
     const rows = document.createElement('div');
@@ -942,8 +947,21 @@ function showLiveStatus(programme, track) {
         repeat.setAttribute('aria-hidden', 'true');
         rows.append(repeat);
     }
-    viewport.append(rows);
+    viewport.replaceChildren(rows);
+    if (displayed) return;
+
     statusText.replaceChildren(viewport);
+    if (slideIn) {
+        const previous = document.createElement('span');
+        previous.className = 'live-detail__line live-detail__previous';
+        previous.setAttribute('aria-hidden', 'true');
+        previous.textContent = liveText;
+        statusText.append(previous);
+        const timing = { duration: 360, easing: 'ease-in-out' };
+        viewport.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], timing);
+        const outgoing = previous.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], timing);
+        outgoing.finished.then(() => previous.remove(), () => previous.remove());
+    }
 }
 
 function stopNowPlaying() {
