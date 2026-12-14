@@ -14,7 +14,7 @@ var radioStations = [
 
     { name: "新城知讯台 (997)", programme: "metro:997", url: "https://1603884249.rsc.cdn77.org/1603884249/index.m3u8", logo: "https://www.metroradio.com.hk/SuperHome/2022/images/img_logo_metro-app2023.svg", category: "香港" },
     { name: "新城财经台 (104)", programme: "metro:MF", url: "https://1716664847.rsc.cdn77.org/1716664847/index.m3u8", logo: "https://www.metroradio.com.hk/SuperHome/2022/images/img_logo_metro-app2023.svg", category: "香港" },
-    { name: "新城采讯台 (Metro Plus AM1044)", programme: "metro:1044", url: "http://162.220.162.10:8011/stream?n=16c3fc38112458291459", logo: "https://www.metroradio.com.hk/SuperHome/2022/images/img_logo_metro-app2023.svg", category: "香港" },
+    { name: "新城采讯台 (Metro Plus AM1044)", programme: "metro:1044", url: "https://1946218710.rsc.cdn77.org/1946218710/index.m3u8", legacyUrl: "http://162.220.162.10:8011/stream?n=16c3fc38112458291459", logo: "https://www.metroradio.com.hk/SuperHome/2022/images/img_logo_metro-app2023.svg", category: "香港" },
     
     { name: "雷霆881 商业一台", programme: "cr:881", url: "https://d2agljdoug3z0j.cloudfront.net/radio-HTTP/cr1-hd.3gp/chunklist.m3u8", logo: "https://www.881903.com/favicon.ico", category: "香港" },
     { name: "叱咤903 商业二台", programme: "cr:903", url: "https://d2agljdoug3z0j.cloudfront.net/radio-HTTP/cr2-hd.3gp/chunklist.m3u8", logo: "https://www.881903.com/favicon.ico", category: "香港" },
@@ -29,8 +29,8 @@ var radioStations = [
     { name: "绿邨电台 Radio Vilaverde", url: "https://fm995.ddns.net/hls1/fm995.m3u8", logo: "https://mfm995.com/wp-content/uploads/2022/09/cropped-icon20220930_1.png", category: "澳门" },
 
     // === 内地 (CNR / CMG / CRI) ===
-    { name: "中国之声 (Voice of China)", programme: "cnr:639", url: "https://ngcdn001.cnr.cn/live/zgzs/index.m3u8", logo: "https://radio.baipon.com/img/radio/cnr.ico", category: "内地" },
-    { name: "经济之声 (Voice of Biz)", programme: "cnr:640", url: "https://ngcdn002.cnr.cn/live/jjzs/index.m3u8", logo: "https://radio.baipon.com/img/radio/cnr.ico", category: "内地" },
+    { name: "中国之声 (Voice of China)", programme: "cnr:639", url: "https://radio.baipon.com/api/live?name=中国之声&type=hls", legacyUrl: "https://ngcdn001.cnr.cn/live/zgzs/index.m3u8", logo: "https://radio.baipon.com/img/radio/cnr.ico", category: "内地" },
+    { name: "经济之声 (Voice of Biz)", programme: "cnr:640", url: "https://radio.baipon.com/api/live?name=经济之声&type=hls", legacyUrl: "https://ngcdn002.cnr.cn/live/jjzs/index.m3u8", logo: "https://radio.baipon.com/img/radio/cnr.ico", category: "内地" },
     { name: "音乐之声 (Voice of Music)", programme: "cnr:641", recognizeTrack: "cnr-music", url: "https://radio.baipon.com/api/live?name=音乐之声&type=hls", logo: "https://radio.baipon.com/img/radio/cnr.ico", category: "内地" },
     { name: "经典音乐广播 (Golden Radio)", programme: "cnr:642", recognizeTrack: "cnr-golden", url: "https://radio.baipon.com/api/live?name=经典音乐广播&type=hls", logo: "https://radio.baipon.com/img/radio/cnr.ico", category: "内地" },
     { name: "台海之声 Cross-Strait Radio", programme: "cnr:643", url: "https://radio.baipon.com/api/live?name=台海之声&type=hls", logo: "https://radio.baipon.com/img/radio/cnr.ico", category: "内地" },

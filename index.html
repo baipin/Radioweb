@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/mdui@2.0.3/mdui.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="js/radio.js?v=3"></script>
+    <script src="js/radio.js?v=4"></script>
 
     <style>
     :root {
@@ -631,7 +631,7 @@
         function migrateLiveUrl(url) {
             const oldEndpoint = 'https://radioback.baipon.com/api/live?';
             const replacement = typeof radioStations !== 'undefined' && typeof url === 'string'
-                ? radioStations.find(station => station.fallbackUrl === url)
+                ? radioStations.find(station => (station.legacyUrl || station.fallbackUrl) === url)
                 : undefined;
             if (replacement) return replacement.url;
             return typeof url === 'string' && url.startsWith(oldEndpoint)
@@ -1131,10 +1131,23 @@ function clearRecovery() {
     stallTimer = undefined;
 }
 
+function watchPlayback(timeout) {
+    if (!wantsPlayback || stallTimer || reconnectTimer || window.AndroidBridge) return;
+    const position = audio.currentTime;
+    stallTimer = setTimeout(() => {
+        stallTimer = undefined;
+        if (!wantsPlayback) return;
+        if (!isSwitching && audio.currentTime > position + 0.1) {
+            if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) watchPlayback(timeout);
+            return;
+        }
+        reconnectLive();
+    }, timeout);
+}
+
 function reconnectLive() {
     if (!wantsPlayback || reconnectTimer || window.AndroidBridge) return;
     clearRecovery();
-    stopNowPlaying();
     if (playbackStartedAt && performance.now() - playbackStartedAt >= 10_000) reconnectAttempts = 0;
     playbackStartedAt = 0;
     sourceFailed = true;
@@ -1154,7 +1167,7 @@ function reconnectLive() {
         ? `/api/proxy?url=${encodeURIComponent(source)}`
         : playbackUrl(source);
     isSwitching = true;
-    statusText.innerText = "正在重新连接...";
+    if (!statusText.firstElementChild) statusText.innerText = "正在重新连接...";
     reconnectTimer = setTimeout(() => {
         reconnectTimer = undefined;
         if (wantsPlayback) loadSource(target, isHlsSource(source));
@@ -1215,6 +1228,7 @@ function startAudio() {
         if (error.name === 'NotAllowedError') {
             wantsPlayback = false;
             isSwitching = false;
+            clearRecovery();
             updatePlayUI(false);
             statusText.innerText = "点击图标以激活播放";
         }
@@ -1227,7 +1241,8 @@ function loadSource(url, isM3U8) {
     sourceFailed = false;
     playbackAttempt++;
     clearTimeout(stallTimer);
-    stallTimer = setTimeout(reconnectLive, 12_000);
+    stallTimer = undefined;
+    watchPlayback(25_000);
     if (hls) {
         const previous = hls;
         hls = null;
@@ -1413,7 +1428,7 @@ function loadSource(url, isM3U8) {
                 reconnectAttempts = 0;
                 loadSource(activeSource || playbackUrl(currentUrl), isHlsSource(currentUrl));
             } else {
-                stallTimer = setTimeout(reconnectLive, 12_000);
+                watchPlayback(25_000);
                 startAudio();
             }
         };
@@ -1433,11 +1448,13 @@ function loadSource(url, isM3U8) {
         }
         
         audio.onplaying = () => {
-            if (!wantsPlayback || reconnectTimer) {
+            if (!wantsPlayback) {
                 audio.pause();
                 return;
             }
+            if (reconnectTimer && (audio.error || audio.ended)) return;
             clearRecovery();
+            sourceFailed = false;
             playbackStartedAt ||= performance.now();
             isSwitching = false;
             updatePlayUI(true);
@@ -1452,9 +1469,7 @@ function loadSource(url, isM3U8) {
         };
         
         audio.onwaiting = () => {
-            if (wantsPlayback && !stallTimer && !reconnectTimer) {
-                stallTimer = setTimeout(reconnectLive, 12_000);
-            }
+            watchPlayback(20_000);
             if (wantsPlayback && !statusText.firstElementChild) {
                 statusText.innerText = "缓冲中...";
             }
