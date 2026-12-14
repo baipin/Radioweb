@@ -901,7 +901,11 @@ function updateSearchResultCount(shown, total) {
 
         let isRetrying = false; 
 
-let isSwitching = false;   // 新增：切换状态锁
+let isSwitching = false;
+let wantsPlayback = false;
+let playbackAttempt = 0;
+let hlsReady = false;
+let sourceFailed = false;
 let nowPlayingStation = null;
 let nowPlayingRequest = null;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1084,7 +1088,9 @@ function play(s, el) {
     nowPlayingStation = typeof s.url === 'string' ? s : null;
     let targetUrl = s.url;
     isRetrying = false;
-    isSwitching = true;        // 标记正在切换
+    isSwitching = true;
+    wantsPlayback = true;
+    playbackAttempt++;
 
     if (targetUrl.startsWith('http://')) {
         targetUrl = `/api/proxy?url=${encodeURIComponent(targetUrl)}`;
@@ -1107,23 +1113,18 @@ function play(s, el) {
     if (!audio.paused) {
         audio.pause();
     }
-    if (hls) {
-        hls.destroy();
-        hls = null;
-    }
-
     loadSource(targetUrl, isHlsSource(s.url));
     updateFavBtnState();
 
     if (window.AndroidBridge) {
         window.AndroidBridge.onStationChanged(s.name, s.url, s.logo || "");
     }
-
-    // 短暂延迟后解除切换锁（防止事件误触发）
-    setTimeout(() => { isSwitching = false; }, 800);
 }
 
-audio.onerror = async function() {
+audio.onerror = function() {
+    sourceFailed = true;
+    if (!currentUrl || !wantsPlayback) return;
+
     stopNowPlaying();
     if (!isRetrying) {
         isRetrying = true;
@@ -1131,30 +1132,56 @@ audio.onerror = async function() {
         const proxyUrl = `/api/proxy?url=${encodeURIComponent(currentUrl)}`;
         loadSource(proxyUrl, isHlsSource(currentUrl));
     } else {
+        wantsPlayback = false;
+        isSwitching = false;
+        updatePlayUI(false);
         statusText.innerText = "频道暂时不可用";
     }
 };
 
-function loadSource(url, isM3U8) {
-    if (isM3U8) {
-        if (Hls.isSupported()) {
-            if (hls) hls.destroy();
-            hls = new Hls();
-            hls.loadSource(url);
-            hls.attachMedia(audio);
-            hls.on(Hls.Events.MANIFEST_PARSED, () => audio.play());
-            hls.on(Hls.Events.ERROR, (event, data) => {
-                if (data.fatal && !isRetrying) { audio.onerror(); }
-            });
-        } else {
-            audio.src = url;
-            audio.play();
+function startAudio() {
+    if (!wantsPlayback || (hls && !hlsReady)) return;
+
+    const attempt = ++playbackAttempt;
+    audio.play()?.catch(error => {
+        if (attempt !== playbackAttempt || !wantsPlayback || error.name === 'AbortError') return;
+        if (error.name === 'NotAllowedError') {
+            wantsPlayback = false;
+            isSwitching = false;
+            updatePlayUI(false);
+            statusText.innerText = "点击图标以激活播放";
         }
-    } else {
-        if (hls) hls.destroy();
-        audio.src = url;
-        audio.play();
+    });
+}
+
+function loadSource(url, isM3U8) {
+    isSwitching = true;
+    sourceFailed = false;
+    playbackAttempt++;
+    if (hls) {
+        const previous = hls;
+        hls = null;
+        previous.destroy();
     }
+
+    if (!isM3U8 || audio.canPlayType('application/vnd.apple.mpegurl') || !window.Hls?.isSupported()) {
+        audio.src = url;
+        startAudio();
+        return;
+    }
+
+    const player = hls = new Hls();
+    hlsReady = false;
+    player.on(Hls.Events.MANIFEST_PARSED, () => {
+        if (hls !== player) return;
+        hlsReady = true;
+        startAudio();
+    });
+    player.on(Hls.Events.ERROR, (_, data) => {
+        if (hls === player && data.fatal) audio.onerror();
+    });
+    player.attachMedia(audio);
+    player.loadSource(url);
 }
 
         function updateFavBtnState() {
@@ -1292,35 +1319,33 @@ function loadSource(url, isM3U8) {
             sortable.option("disabled", !isAdmin);
         };
 
-        // --- 兼容性增强版播放控制 ---
-                // 替换原有的 togglePlay 函数（约第528行附近）：
         const togglePlay = () => {
-            if (!audio.src || audio.src === window.location.href) {
+            if (!currentUrl) {
                 statusText.innerText = "请先选择电台";
                 return;
             }
-            if (audio.paused) {
-                const playPromise = audio.play();
-                if (playPromise !== undefined) {
-                    playPromise.then(() => {
-                        // 播放成功，手动更新UI
-                        updatePlayUI(true);
-                    }).catch(error => {
-                        console.error("播放拦截:", error);
-                        statusText.innerText = "点击图标以激活播放";
-                    });
-                }
-            } else {
+            if (wantsPlayback) {
+                wantsPlayback = false;
+                isSwitching = false;
+                playbackAttempt++;
                 audio.pause();
-                // 暂停后立即更新UI
                 updatePlayUI(false);
+                return;
+            }
+
+            wantsPlayback = true;
+            isSwitching = true;
+            masterBtn.icon = "pause";
+            statusText.innerText = "缓冲中...";
+            if (sourceFailed) {
+                isRetrying = currentUrl.startsWith('/api/proxy?');
+                loadSource(currentUrl, isHlsSource(currentUrl));
+            } else {
+                startAudio();
             }
         };
         
-        // 新增：统一的UI状态更新函数
         function updatePlayUI(isPlaying) {
-            if (isSwitching) return;   // 切换时不让它覆盖
-            
             if (isPlaying) {
                 masterBtn.icon = "pause";
                 waveAnim.style.display = "flex";
@@ -1334,43 +1359,25 @@ function loadSource(url, isM3U8) {
             }
         }
         
-        // 增强 audio 事件监听
         audio.onplaying = () => {
+            if (!wantsPlayback) {
+                audio.pause();
+                return;
+            }
             isSwitching = false;
             updatePlayUI(true);
         };
         
         audio.onpause = () => {
-            if (isSwitching) return;   // 切换过程中忽略 pause 事件
+            if (isSwitching || !audio.paused || !wantsPlayback) return;
+            wantsPlayback = false;
+            playbackAttempt++;
             updatePlayUI(false);
         };
         
-        audio.onabort = audio.onemptied = () => {
-            if (isSwitching) return;
-            updatePlayUI(false);
-        };
-        
-        // 加载中事件（更早显示缓冲）
         audio.onwaiting = () => {
-            if (!isSwitching && !statusText.firstElementChild) {
+            if (wantsPlayback && !statusText.firstElementChild) {
                 statusText.innerText = "缓冲中...";
-            }
-        };
-        
-        audio.oncanplay = () => {
-            if (isSwitching) {
-                statusText.innerText = "缓冲中...";
-            }
-        };
-        
-        // 额外添加时间更新监听，确保在播放过程中状态正确
-        audio.ontimeupdate = () => {
-            if (!audio.paused && masterBtn.icon !== "pause") {
-                masterBtn.icon = "pause";
-                waveAnim.style.display = "flex";
-            } else if (audio.paused && masterBtn.icon !== "play_arrow") {
-                masterBtn.icon = "play_arrow";
-                waveAnim.style.display = "none";
             }
         };
         
