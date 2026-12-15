@@ -1,5 +1,27 @@
 import { Readable } from 'node:stream';
 
+const HIT_ORIGIN = 'https://www.hitoradio.com';
+const HIT_STREAM_ORIGIN = 'https://hitoradio-ott2b2.cdn.hinet.net';
+const HIT_STREAM_PATH = '/ott2b2-hitoradio/n1077/';
+
+async function hitStream() {
+  const response = await fetch(`${HIT_ORIGIN}/newweb/hichannel.php`, {
+    method: 'POST',
+    body: new URLSearchParams({ channelID: '1', action: 'getLIVEURL' }),
+    signal: AbortSignal.timeout(7000),
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error('Hit FM stream lookup failed');
+  }
+  const url = new URL((await response.text()).trim());
+  if (url.origin !== HIT_STREAM_ORIGIN || url.pathname !== `${HIT_STREAM_PATH}playlist.m3u8` ||
+    url.username || url.password) {
+    throw new Error('Unexpected Hit FM stream URL');
+  }
+  return url;
+}
+
 export const config = {
   maxDuration: 60,
 };
@@ -110,9 +132,15 @@ function buildUpstreamHeaders(req, target) {
   const hubeiRadio = target.origin === 'https://live21-cjy.hbtv.com.cn' &&
     target.pathname.startsWith('/new-hbfm/');
   headers.set('Referer', hubeiRadio ? 'https://news.hbtv.com.cn/' : target.origin);
+  const hitRadio = target.origin === HIT_STREAM_ORIGIN && target.pathname.startsWith(HIT_STREAM_PATH);
+  if (hitRadio) headers.set('Referer', `${HIT_ORIGIN}/newweb/onair_n_ajax_JSON.php`);
 
+  const rtiRadio = target.origin === 'https://streamak0138.akamaized.net' &&
+    /^\/live0138lh-mbm9\/_definst_\/rti[36]\//.test(target.pathname);
+  const wholePlaylist = (hitRadio || rtiRadio) && target.pathname.endsWith('.m3u8');
+  if (wholePlaylist) headers.set('Accept-Encoding', 'identity');
   const range = getRequestHeader(req, 'range');
-  if (range) {
+  if (range && !wholePlaylist) {
     headers.set('Range', range);
   }
 
@@ -144,23 +172,26 @@ async function createProxyResponse(req) {
 
   const requestUrl = getRequestUrl(req);
   const targetUrl = requestUrl.searchParams.get('url');
+  const officialHit = !targetUrl && requestUrl.searchParams.get('station') === 'hit';
 
-  if (!targetUrl) {
+  if (!targetUrl && !officialHit) {
     return corsResponse('Missing url parameter', { status: 400 });
   }
 
   let target;
-  try {
-    target = new URL(targetUrl);
-  } catch {
-    return corsResponse('Invalid url parameter', { status: 400 });
+  if (targetUrl) {
+    try {
+      target = new URL(targetUrl);
+    } catch {
+      return corsResponse('Invalid url parameter', { status: 400 });
+    }
+    if (!['http:', 'https:'].includes(target.protocol)) {
+      return corsResponse('Only http and https URLs are supported', { status: 400 });
+    }
   }
 
-  if (!['http:', 'https:'].includes(target.protocol)) {
-    return corsResponse('Only http and https URLs are supported', { status: 400 });
-  }
-
   try {
+    if (officialHit) target = await hitStream();
     const upstreamResponse = await fetch(target.toString(), {
       method: req.method,
       headers: buildUpstreamHeaders(req, target),
@@ -169,6 +200,7 @@ async function createProxyResponse(req) {
 
     const finalUrl = upstreamResponse.url || target.toString();
     const responseHeaders = buildResponseHeaders(upstreamResponse);
+    if (officialHit) responseHeaders.set('Cache-Control', 'no-store');
     const contentType = upstreamResponse.headers.get('content-type') || '';
     const isM3U8 = /\.m3u8(?:$|\?)/i.test(new URL(finalUrl).pathname) || /mpegurl|vnd\.apple\.mpegurl/i.test(contentType);
 

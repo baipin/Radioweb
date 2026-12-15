@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/mdui@2.0.3/mdui.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="js/radio.js?v=9"></script>
+    <script src="js/radio.js?v=10"></script>
 
     <style>
     :root {
@@ -1163,7 +1163,7 @@ function reconnectLive() {
     const attempt = ++reconnectAttempts;
     const fallback = nowPlayingStation?.fallbackUrl;
     const source = fallback && attempt === 1 ? fallback : currentUrl;
-    const target = attempt === 2 && source.startsWith('https://')
+    const target = attempt === 2 && source.startsWith('https://') && !source.startsWith(`${location.origin}/api/proxy?`)
         ? `/api/proxy?url=${encodeURIComponent(source)}`
         : playbackUrl(source);
     isSwitching = true;
@@ -1249,8 +1249,12 @@ function loadSource(url, isM3U8) {
         previous.destroy();
     }
 
-    if (!isM3U8 || audio.canPlayType('application/vnd.apple.mpegurl') || !window.Hls?.isSupported()) {
-        audio.src = url;
+    const preferHlsJs = nowPlayingStation?.preferHlsJs;
+    const hlsSupported = isM3U8 && window.Hls?.isSupported();
+    if (!hlsSupported || (!preferHlsJs && audio.canPlayType('application/vnd.apple.mpegurl'))) {
+        audio.src = isM3U8 && preferHlsJs && url.startsWith('https://')
+            ? `/api/proxy?url=${encodeURIComponent(url)}`
+            : url;
         startAudio();
         return;
     }

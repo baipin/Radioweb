@@ -73,8 +73,8 @@ var radioStations = [
     { name: "警察广播电台 新竹分台", programme: "pbs:scs", url: "http://stream.pbs.gov.tw:1935/live/SCS/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/pbs.ico", category: "台湾" },
 
     // 中央广播电台 (RTI)
-    { name: "中央广播电台 国语台 (RTI)", programme: "rti", url: "https://streamak0138.akamaized.net/live0138lh-mbm9/_definst_/rti3/playlist.m3u8", logo: "https://www.rti.org.tw/favicon.ico", category: "台湾" },
-    { name: "中央廣播電臺 台客粵語和歐美外語 (RTI)", url: "https://streamak0138.akamaized.net/live0138lh-mbm9/_definst_/rti6/playlist.m3u8", logo: "https://www.rti.org.tw/favicon.ico", category: "台湾" },
+    { name: "中央广播电台 国语台 (RTI)", programme: "rti", preferHlsJs: true, url: "https://streamak0138.akamaized.net/live0138lh-mbm9/_definst_/rti3/playlist.m3u8", logo: "https://www.rti.org.tw/favicon.ico", category: "台湾" },
+    { name: "中央廣播電臺 台客粵語和歐美外語 (RTI)", preferHlsJs: true, url: "https://streamak0138.akamaized.net/live0138lh-mbm9/_definst_/rti6/playlist.m3u8", logo: "https://www.rti.org.tw/favicon.ico", category: "台湾" },
     { name: "講客廣播電臺 (RTI Hakka)", programme: "hakka", url: "https://stream.rcs.revma.com/akqrbx94gbkvv", logo: "https://www.hakkaradio.org.tw/logos/hakkaradio_256.png", category: "台湾" },
 
     // 其他台湾电台（含补充）
@@ -99,7 +99,7 @@ var radioStations = [
     { name: "AsiaFM 亞洲電台", url: "https://stream.rcs.revma.com/xpgtqc74hv8uv", logo: "https://www.asiafm.com.tw/wp-content/uploads/2023/03/logo-footer-04.png", category: "台湾" },
     { name: "AsiaFM 亚太电台 FM92.3", url: "https://stream.rcs.revma.com/kydend74hv8uv", logo: "https://www.asiafm.com.tw/wp-content/themes/asiafm/images/logo.png", category: "台湾" },
     { name: "AsiaFM 飞扬调频 FM89.5", url: "https://stream.rcs.revma.com/e0tdah74hv8uv", logo: "https://www.asiafm.com.tw/wp-content/themes/asiafm/images/logo.png", category: "台湾" },
-    { name: "Hit FM 台北之音", programme: "hit", url: "http://202.39.43.67:1935/live/RA000036/chunklist.m3u8", logo: "https://www.hitoradio.com/newweb/imgs/logo_2013.jpg", category: "台湾" },
+    { name: "Hit FM 台北之音", programme: "hit", url: "https://radio.baipon.com/api/proxy?station=hit&type=hls", legacyUrl: "http://202.39.43.67:1935/live/RA000036/chunklist.m3u8", logo: "https://www.hitoradio.com/newweb/imgs/logo_2013.jpg", category: "台湾" },
     { name: "好事聯播網", url: "http://202.39.43.67:1935/live/RA000013/chunklist.m3u8", logo: "http://www.bestradio.com.tw/images/logo.png", category: "台湾" },
     { name: "台北流行廣播POP Radio", programme: "pop", url: "http://202.39.43.67:1935/live/RA000080/chunklist.m3u8", logo: "https://www.pop917.com/images/logo_2025.png", category: "台湾" },
     { name: "台北愛樂电台", url: "http://202.39.43.67:1935/live/RA000018/chunklist.m3u8", logo: "https://www.e-classical.com.tw/img/favicon.ico", category: "台湾" },
