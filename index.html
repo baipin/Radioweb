@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/mdui@2.0.3/mdui.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="js/radio.js?v=12"></script>
+    <script src="js/radio.js?v=13"></script>
 
     <style>
     :root {
@@ -1248,7 +1248,8 @@ function startAudio() {
 
 function loadSource(url, isM3U8) {
     const liveSyncSeconds = nowPlayingStation?.liveSyncSeconds;
-    const preferHlsJs = nowPlayingStation?.preferHlsJs || liveSyncSeconds !== undefined;
+    const cnrSatellite = /^https:\/\/satellitepull\.cnr\.cn\/live\//i.test(nowPlayingStation?.url ?? url);
+    const preferHlsJs = nowPlayingStation?.preferHlsJs || liveSyncSeconds !== undefined || cnrSatellite;
     const hlsSupported = isM3U8 && window.Hls?.isSupported();
     if (isM3U8 && nowPlayingStation?.preferHlsJs && !hlsSupported && url.startsWith('https://') && !isProxySource(url)) {
         url = `/api/proxy?url=${encodeURIComponent(url)}`;

@@ -138,7 +138,10 @@ function buildUpstreamHeaders(req, target) {
   const rtiRadio = target.origin === 'https://streamak0138.akamaized.net' &&
     /^\/live0138lh-mbm9\/_definst_\/rti[36]\//.test(target.pathname);
   const educationRadio = target.origin === 'https://wowza1.ner.gov.tw';
-  const wholePlaylist = (hitRadio || rtiRadio || educationRadio) && target.pathname.endsWith('.m3u8');
+  const cnrRadio = target.origin === 'https://satellitepull.cnr.cn' ||
+    target.origin === 'https://ytcast.radio.cn' ||
+    (target.hostname.endsWith('.100ycdn.com') && target.pathname.startsWith('/satellitepull.cnr.cn/live/'));
+  const wholePlaylist = (hitRadio || rtiRadio || educationRadio || cnrRadio) && target.pathname.endsWith('.m3u8');
   if (wholePlaylist) headers.set('Accept-Encoding', 'identity');
   const range = getRequestHeader(req, 'range');
   if (range && !wholePlaylist) {
