@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/mdui@2.0.3/mdui.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="js/radio.js?v=11"></script>
+    <script src="js/radio.js?v=12"></script>
 
     <style>
     :root {
@@ -1124,6 +1124,16 @@ function playbackUrl(url) {
     return url.startsWith('http://') ? `/api/proxy?url=${encodeURIComponent(url)}` : url;
 }
 
+function isProxySource(url) {
+    return url.startsWith('/api/proxy?') || url.startsWith(`${location.origin}/api/proxy?`);
+}
+
+function showProxyConnection() {
+    stopNowPlaying();
+    const messages = window.translations?.[window.currentLanguage || 'zh-CN'];
+    statusText.innerText = messages?.status_proxy_switching || '切换代理连接...';
+}
+
 function clearRecovery() {
     clearTimeout(reconnectTimer);
     clearTimeout(stallTimer);
@@ -1163,11 +1173,12 @@ function reconnectLive() {
     const attempt = ++reconnectAttempts;
     const fallback = nowPlayingStation?.fallbackUrl;
     const source = fallback && attempt === 1 ? fallback : currentUrl;
-    const target = attempt === 2 && source.startsWith('https://') && !source.startsWith(`${location.origin}/api/proxy?`)
+    const target = attempt === 2 && source.startsWith('https://') && !isProxySource(source)
         ? `/api/proxy?url=${encodeURIComponent(source)}`
         : playbackUrl(source);
     isSwitching = true;
-    if (!statusText.firstElementChild) statusText.innerText = "正在重新连接...";
+    if (isProxySource(target)) showProxyConnection();
+    else if (!statusText.firstElementChild) statusText.innerText = "正在重新连接...";
     reconnectTimer = setTimeout(() => {
         reconnectTimer = undefined;
         if (wantsPlayback) loadSource(target, isHlsSource(source));
@@ -1236,8 +1247,15 @@ function startAudio() {
 }
 
 function loadSource(url, isM3U8) {
+    const liveSyncSeconds = nowPlayingStation?.liveSyncSeconds;
+    const preferHlsJs = nowPlayingStation?.preferHlsJs || liveSyncSeconds !== undefined;
+    const hlsSupported = isM3U8 && window.Hls?.isSupported();
+    if (isM3U8 && nowPlayingStation?.preferHlsJs && !hlsSupported && url.startsWith('https://') && !isProxySource(url)) {
+        url = `/api/proxy?url=${encodeURIComponent(url)}`;
+    }
     activeSource = url;
     isSwitching = true;
+    if (isProxySource(url)) showProxyConnection();
     sourceFailed = false;
     playbackAttempt++;
     clearTimeout(stallTimer);
@@ -1249,18 +1267,16 @@ function loadSource(url, isM3U8) {
         previous.destroy();
     }
 
-    const preferHlsJs = nowPlayingStation?.preferHlsJs;
-    const hlsSupported = isM3U8 && window.Hls?.isSupported();
     if (!hlsSupported || (!preferHlsJs && audio.canPlayType('application/vnd.apple.mpegurl'))) {
-        audio.src = isM3U8 && preferHlsJs && url.startsWith('https://')
-            ? `/api/proxy?url=${encodeURIComponent(url)}`
-            : url;
+        audio.src = url;
         startAudio();
         return;
     }
 
-    const liveSyncDurationCount = nowPlayingStation?.liveSyncSegments ?? 4;
-    const player = hls = new Hls({ liveSyncDurationCount });
+    const liveSync = liveSyncSeconds === undefined
+        ? { liveSyncDurationCount: nowPlayingStation?.liveSyncSegments ?? 4 }
+        : { liveSyncDuration: liveSyncSeconds };
+    const player = hls = new Hls(liveSync);
     hlsReady = false;
     player.on(Hls.Events.MANIFEST_PARSED, () => {
         if (hls !== player) return;
@@ -1475,7 +1491,7 @@ function loadSource(url, isM3U8) {
         
         audio.onwaiting = () => {
             watchPlayback(20_000);
-            if (wantsPlayback && !statusText.firstElementChild) {
+            if (wantsPlayback && !reconnectTimer && !(isSwitching && isProxySource(activeSource)) && !statusText.firstElementChild) {
                 statusText.innerText = "缓冲中...";
             }
         };
@@ -1605,7 +1621,7 @@ function loadSource(url, isM3U8) {
         </div>
     </div>
 </footer>
-<script src="js/languages.js?v=3"></script>
+<script src="js/languages.js?v=4"></script>
 <script>
     (function fixExampleLink() {
         function initExampleLink() {
