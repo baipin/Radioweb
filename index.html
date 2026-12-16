@@ -1104,14 +1104,15 @@ function syncNativePlayback(state, url, name, status) {
     }
 
     const playing = state === 'playing';
-    const buffering = state === 'buffering';
+    const reconnecting = state === 'reconnecting';
+    const buffering = state === 'buffering' || reconnecting;
     masterBtn.icon = playing || buffering ? 'pause' : 'play_arrow';
     waveAnim.style.display = playing ? 'flex' : 'none';
     if (playing) {
         if (!statusText.firstElementChild) showLiveStatus();
         startNowPlaying(true);
-    } else if (!buffering || !statusText.firstElementChild) {
-        if (!buffering) stopNowPlaying();
+    } else if (reconnecting || !buffering || !statusText.firstElementChild) {
+        if (reconnecting || !buffering) stopNowPlaying();
         statusText.textContent = status;
     }
 }
