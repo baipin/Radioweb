@@ -372,7 +372,7 @@ var radioStations = [
     { name: "芜湖新闻综合广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=芜湖新闻综合广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-945.ico", category: "内地" },
     { name: "芜湖交通经济广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=芜湖交通经济广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-950.ico", category: "内地" },
     { name: "安庆综合广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=安庆综合广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-1327.ico", category: "内地" },
-    { name: "安庆交通音乐广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=安庆交通音乐广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-1328.ico", category: "内地" },
+    { name: "安庆交通音乐广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=安庆交通音乐广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-1327.ico", category: "内地" },
     { name: "蚌埠综合广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=蚌埠综合广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-1199.ico", category: "内地" },
     { name: "蚌埠交通文艺广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=蚌埠交通文艺广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-941.ico", category: "内地" },
     { name: "黄山新闻综合广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=黄山新闻综合广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-936.ico", category: "内地" },
@@ -382,6 +382,7 @@ var radioStations = [
     { name: "六安综合广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=六安综合广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-2162.ico", category: "内地" },
     { name: "滁州综合广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=滁州综合广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-944.ico", category: "内地" },
     { name: "铜陵交通生活广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=铜陵交通生活广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-1890.ico", category: "内地" },
+    { name: "铜陵新闻综合广播", preferHlsJs: true, url: "https://radio.baipon.com/api/live?name=铜陵新闻综合广播&type=hls&province=340000", logo: "https://radio.baipon.com/img/radio/cn-radio-1890.ico", category: "内地" },
     { name: "广东城市之声 Voice of City Guangdong", url: "https://satellitepull.cnr.cn/live/wxgdcszs/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/gdtv.ico", category: "内地" },
     
     { name: "广东股市广播 Guangdong Stock Market Radio", url: "https://satellitepull.cnr.cn/live/wxgdgsgb/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/gdtv.ico", category: "内地" },
