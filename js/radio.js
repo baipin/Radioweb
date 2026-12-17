@@ -162,10 +162,10 @@ var radioStations = [
     { name: "RIA 897", programme: "mediacorp:171636", url: "https://14033.live.streamtheworld.com/RIA897FM_PREM.aac", logo: "https://www16.mediacorp.sg/melisten/radiostation-logos/ria-897.png", category: "新加坡" },
     { name: "Oli 968", programme: "mediacorp:171626", url: "https://14033.live.streamtheworld.com/OLI968FM_PREM.aac", logo: "https://www16.mediacorp.sg/melisten/radiostation-logos/oli-968.png", category: "新加坡" },
     { name: "Warna 942", programme: "mediacorp:171656", url: "https://14033.live.streamtheworld.com/WARNA942FM_PREM.aac", logo: "https://www16.mediacorp.sg/melisten/radiostation-logos/warna-942.png", category: "新加坡" },
-    { name: "UFM 100.3", programme: "sph:3", url: "https://28093.live.streamtheworld.com/UFM_1003AAC.aac", logo: "https://www.ufm1003.sg/wp-content/assets/5/img/NAV_01_Logo_1003.svg", category: "新加坡" },
-    { name: "96.3 好FM", programme: "sph:4", url: "https://22243.live.streamtheworld.com/HAO_963AAC.aac", logo: "https://static.moneyfm893.sg/uploads/sites/7/2024/08/HaoFm-fullcolor-copy.svg", category: "新加坡" },
-    { name: "One FM 91.3", programme: "sph:1", url: "https://22283.live.streamtheworld.com/ONE_FM_913AAC.aac", logo: "https://www.onefm.sg/wp-content/assets/3/img/NAV_01_Logo_913-new.svg", category: "新加坡" },
-    { name: "Kiss92 FM", programme: "sph:2", url: "https://22283.live.streamtheworld.com/KISS_92AAC.aac", logo: "https://www.kiss92.sg/wp-content/assets/4/img/NAV_01_Logo_920.svg", category: "新加坡" },
+    { name: "UFM 100.3", programme: "sph:3", url: "https://28093.live.streamtheworld.com/UFM_1003AAC.aac", logo: "https://radio.baipon.com/img/radio/ufm1003.png", category: "新加坡" },
+    { name: "96.3 好FM", programme: "sph:4", url: "https://22243.live.streamtheworld.com/HAO_963AAC.aac", logo: "https://radio.baipon.com/img/radio/hao963.png", category: "新加坡" },
+    { name: "One FM 91.3", programme: "sph:1", url: "https://22283.live.streamtheworld.com/ONE_FM_913AAC.aac", logo: "https://radio.baipon.com/img/radio/onefm913.png", category: "新加坡" },
+    { name: "Kiss92 FM", programme: "sph:2", url: "https://22283.live.streamtheworld.com/KISS_92AAC.aac", logo: "https://radio.baipon.com/img/radio/kiss92.png", category: "新加坡" },
     { name: "Power 98 Love Songs", url: "https://28093.live.streamtheworld.com/POWER98_LOVESONGS_SC", logo: "https://radio.baipon.com/img/radio/power98.ico", category: "新加坡" },
 
     // === 日韩 ===
