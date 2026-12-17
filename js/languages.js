@@ -50,6 +50,8 @@ const translations = {
         'footer_donate': '捐赠',
         'footer_contact': '联系反馈',
         'footer_other_projects': '其他项目',
+        'footer_google_play': '在 Google Play 下载',
+        'footer_download_app': '下载 App',
         'footer_copyright': '基于服务器反代加速的世界电台服务',
         'footer_disclaimer': '所有源均来自公开资料搜集，本应用不提供任何源。如有侵权请联系删除。',
         'btn_view_example': '查看示例',
@@ -104,6 +106,8 @@ const translations = {
         'footer_donate': '捐贈',
         'footer_contact': '聯絡反饋',
         'footer_other_projects': '其他項目',
+        'footer_google_play': '在 Google Play 下載',
+        'footer_download_app': '下載 App',
         'footer_copyright': '基於伺服器反代加速的世界電台服務',
         'footer_disclaimer': '所有源均來自公開資料蒐集，本應用不提供任何源。如有侵權請聯繫刪除。',
         'btn_view_example': '查看示例',
@@ -157,6 +161,8 @@ const translations = {
         'footer_donate': 'Donate',
         'footer_contact': 'Contact',
         'footer_other_projects': 'Other Apps',
+        'footer_google_play': 'Get it on Google Play',
+        'footer_download_app': 'Download App',
         'footer_copyright': 'World radio service based on server proxy acceleration',
         'footer_disclaimer': 'All sources are collected from public sources. This app does not provide any source. If there is any infringement, please contact us to delete.',
         'btn_view_example': 'View Example',
@@ -390,6 +396,15 @@ function applyLanguage() {
         footerLinks[3].innerText = t.footer_other_projects;
     }
     
+    const playBadge = document.querySelector('.footer-play-badge');
+    if (playBadge) {
+        playBadge.lang = currentLanguage;
+        playBadge.src = `img/google-play-${currentLanguage.toLowerCase()}.png`;
+        playBadge.alt = t.footer_google_play;
+    }
+    const downloadLabel = document.querySelector('.footer-app-download-label');
+    if (downloadLabel) downloadLabel.textContent = t.footer_download_app;
+
     // 设置页脚版权文字
     const copyright = document.querySelector('.footer-copyright');
     if (copyright) {
