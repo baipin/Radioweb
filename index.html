@@ -812,6 +812,8 @@
         let searchKeyword = '';
         let currentRenderTask = null;
 
+const preferredCategoryOrder = ['香港', '内地', '台湾', '新加坡', '澳门'];
+
 function stationCategoryKey(station) {
     const category = station.category || '未分类';
     return window.getCategoryKey?.(category) ?? category;
@@ -840,11 +842,15 @@ function refresh() {
         });
     }
    
-    let cats = ['全部'];
+    const cats = ['全部'];
     if(favorites.length > 0) cats.push('我的收藏');
-    const allCategories = [...new Set(allStations.map(stationCategoryKey))]
+    const remainingCategories = new Set(allStations.map(stationCategoryKey));
+    for (const category of preferredCategoryOrder) {
+        if (remainingCategories.delete(category)) cats.push(category);
+    }
+    const sortedCategories = [...remainingCategories]
         .sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), window.currentLanguage || 'zh-CN'));
-    cats = [...cats, ...allCategories];
+    cats.push(...sortedCategories);
 
     const tabBox = document.getElementById('category-tabs');
     tabBox.innerHTML = '';
