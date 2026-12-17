@@ -194,7 +194,8 @@ const categoryTranslations = {
         '国际': '国际',
         '网络音乐': '网络音乐',
         '欧洲': '欧洲',
-        '北美': '北美'
+        '北美': '北美',
+        '南美': '南美'
     },
     'zh-TW': {
         '香港': '香港',
@@ -207,7 +208,8 @@ const categoryTranslations = {
         '国际': '國際',
         '网络音乐': '網路音樂',
         '欧洲': '歐洲',
-        '北美': '北美'
+        '北美': '北美',
+        '南美': '南美'
     },
     'en': {
         '香港': 'Hong Kong',
@@ -220,7 +222,8 @@ const categoryTranslations = {
         '国际': 'International',
         '网络音乐': 'Online Music',
         '欧洲': 'Europe',
-        '北美': 'North America'
+        '北美': 'North America',
+        '南美': 'South America'
     }
 };
 

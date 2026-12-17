@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/mdui@2.0.3/mdui.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="js/radio.js?v=24"></script>
+    <script src="js/radio.js?v=25"></script>
 
     <style>
     :root {
@@ -1345,6 +1345,7 @@ function loadSource(url, isM3U8) {
             script.src = `js/radio.js?t=${Date.now()}`;
             script.onload = function() {
                 if(btnIcon) btnIcon.classList.remove('rotate-anim');
+                window.translateStations?.(window.currentLanguage);
                 refresh();
                 mdui.snackbar({ message: '电台频道已同步', position: 'right-top' });
             };
@@ -1670,7 +1671,7 @@ function loadSource(url, isM3U8) {
         </div>
     </div>
 </footer>
-<script src="js/languages.js?v=7"></script>
+<script src="js/languages.js?v=8"></script>
 <script>
     (function fixExampleLink() {
         function initExampleLink() {
