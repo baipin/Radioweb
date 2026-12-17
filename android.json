@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "1.0.6",
-  "realdownUrl": "https://radio.baipon.com/app/1.0.6.apk",
+  "versionCode": 25,
+  "versionName": "1.0.7",
+  "realdownUrl": "https://radio.baipon.com/app/1.0.7.apk",
   "downloadUrl": "https://radio.baipon.com/update.html",
   "updateLog": {
     "zh-CN": "重构界面，速度和效能得到极大改善。修复部分机型闪退的bug。",
