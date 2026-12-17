@@ -300,7 +300,7 @@ var radioStations = [
     { name: "ICI Première Montréal（蒙特利尔法语公共广播）", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CBFFM_SRC.mp3", logo: "https://radio.baipon.com/img/radio/ca-ici.png", category: "北美" },
     { name: "ICI Musique Montréal（蒙特利尔法语音乐）", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CBFXFM_SRC.mp3", logo: "https://radio.baipon.com/img/radio/ca-ici.png", category: "北美" },
     { name: "ICI Musique Classique（古典音乐）", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/ICI_MusiqueClassique_SRC.mp3", logo: "https://radio.baipon.com/img/radio/ca-ici.png", category: "北美" },
-    { name: "CityNews 680（多伦多新闻）", url: "https://rogers-hls.leanstream.co/rogers/tor680.stream/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/ca-citynews.png", category: "北美" },
+    { name: "CityNews 680（多伦多新闻）", preferHlsJs: true, url: "https://rogers-hls.leanstream.co/rogers/tor680.stream/playlist.m3u8", logo: "https://radio.baipon.com/img/radio/ca-citynews.png", category: "北美" },
     { name: "730 CKNW（温哥华新闻与谈话）", url: "https://corus.leanstream.co/CKNWAM-MP3", logo: "https://radio.baipon.com/img/radio/ca-cknw.png", category: "北美" },
     { name: "The New Classical FM 96.3（多伦多古典音乐）", url: "https://live.amperwave.net/direct/mzmedia-cfmzfmmp3-ibc2", logo: "https://radio.baipon.com/img/radio/ca-classical-fm.png", category: "北美" },
     { name: "CKUA（阿尔伯塔公共音乐广播）", url: "https://ais-sa1.streamon.fm/7000_64k.mp3", logo: "https://radio.baipon.com/img/radio/ca-ckua.png", category: "北美" },
