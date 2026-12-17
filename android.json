@@ -1,12 +1,12 @@
 {
-  "versionCode": 23,
-  "versionName": "1.0.5",
-  "realdownUrl": "https://radio.baipon.com/app/1.0.5.apk",
+  "versionCode": 24,
+  "versionName": "1.0.6",
+  "realdownUrl": "https://radio.baipon.com/app/1.0.6.apk",
   "downloadUrl": "https://radio.baipon.com/update.html",
   "updateLog": {
-    "zh-CN": "重构界面，速度和效能得到极大改善。",
-    "zh-TW": "重構介面，速度和效能都大大改善。",
-    "zh-HK": "重構介面，速度和效能都大大改善。",
-    "en": "The interface has been refactored, resulting in significant improvements to speed and performance."
+    "zh-CN": "重构界面，速度和效能得到极大改善。修复部分机型闪退的bug。",
+    "zh-TW": "重構介面，速度和效能都大大改善。修復部分機型閃退的bug。",
+    "zh-HK": "重構介面，速度和效能都大大改善。修復部分機型閃退的bug。",
+    "en": "The interface has been refactored, resulting in significant improvements to speed and performance; Fixed a bug that caused the app to crash on certain devices."
   }
 }
