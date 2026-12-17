@@ -195,7 +195,8 @@ const categoryTranslations = {
         '网络音乐': '网络音乐',
         '欧洲': '欧洲',
         '北美': '北美',
-        '南美': '南美'
+        '南美': '南美',
+        '未分类': '未分类'
     },
     'zh-TW': {
         '香港': '香港',
@@ -209,7 +210,8 @@ const categoryTranslations = {
         '网络音乐': '網路音樂',
         '欧洲': '歐洲',
         '北美': '北美',
-        '南美': '南美'
+        '南美': '南美',
+        '未分类': '未分類'
     },
     'en': {
         '香港': 'Hong Kong',
@@ -223,29 +225,24 @@ const categoryTranslations = {
         '网络音乐': 'Online Music',
         '欧洲': 'Europe',
         '北美': 'North America',
-        '南美': 'South America'
+        '南美': 'South America',
+        '未分类': 'Uncategorized'
     }
 };
+
+// 兼容以前保存的已翻译分类名。
+const categoryKeys = new Map(Object.values(categoryTranslations).flatMap(labels =>
+    Object.entries(labels).map(([key, label]) => [label, key])
+));
+
+function getCategoryKey(category) {
+    return categoryKeys.get(category) ?? category;
+}
 
 // 获取翻译后的分类名
 function getTranslatedCategory(category, lang) {
     const catMap = categoryTranslations[lang] || categoryTranslations['zh-CN'];
-    return catMap[category] || category;
-}
-
-// 翻译电台列表中的分类名
-function translateStations(lang) {
-    if (typeof radioStations !== 'undefined' && radioStations.length > 0) {
-        for (let i = 0; i < radioStations.length; i++) {
-            if (radioStations[i].originalCategory) {
-                radioStations[i].category = getTranslatedCategory(radioStations[i].originalCategory, lang);
-            } else {
-                // 保存原始分类名
-                radioStations[i].originalCategory = radioStations[i].category;
-                radioStations[i].category = getTranslatedCategory(radioStations[i].originalCategory, lang);
-            }
-        }
-    }
+    return Object.hasOwn(catMap, category) ? catMap[category] : category;
 }
 
 // 获取URL参数中的语言
@@ -303,7 +300,6 @@ function initLanguage() {
     window.currentLanguage = currentLanguage;
     window.translations = translations;
     
-    translateStations(currentLanguage);
     applyLanguage();
     syncDialogTheme();
     
@@ -448,26 +444,7 @@ function applyLanguage() {
         langBtn.setAttribute('title', t.language_switch);
     }
     
-    // 更新分类标签中的文字（如果已经渲染）
-    updateCategoryTabsText(t);
-    
     console.log('语言已切换为: ' + currentLanguage);
-}
-
-// 更新分类标签文字
-function updateCategoryTabsText(t) {
-    const tabBox = document.getElementById('category-tabs');
-    if (!tabBox) return;
-    
-    const tabs = tabBox.querySelectorAll('.tab-btn');
-    tabs.forEach(tab => {
-        const tabText = tab.textContent.trim();
-        if (tabText === '全部' || tabText === 'All' || tabText === '全部') {
-            tab.textContent = t.tab_all;
-        } else if (tabText === '我的收藏' || tabText === 'My Favorites' || tabText === '我的收藏') {
-            tab.textContent = t.tab_favorites;
-        }
-    });
 }
 
 // 【核心修复】切换语言 - 确保频道正确重新加载
@@ -479,15 +456,12 @@ function switchLanguage(lang) {
         // 同步全局变量
         window.currentLanguage = lang;
         
-        // 重新翻译电台分类
-        translateStations(lang);
-        
         // 应用界面文字翻译
         applyLanguage();
         
         // 【关键修复1】清空搜索关键词，避免残留
         if (typeof searchKeyword !== 'undefined') {
-            window.searchKeyword = '';
+            searchKeyword = '';
         }
         const searchInput = document.getElementById('search-input');
         if (searchInput) searchInput.value = '';
@@ -663,8 +637,8 @@ window.applyLanguage = applyLanguage;
 window.switchLanguage = switchLanguage;
 window.createLanguageSelector = createLanguageSelector;
 window.getLanguage = () => currentLanguage;
+window.getCategoryKey = getCategoryKey;
 window.getTranslatedCategory = getTranslatedCategory;
-window.translateStations = translateStations;
 
 // 自动初始化
 if (document.readyState === 'loading') {

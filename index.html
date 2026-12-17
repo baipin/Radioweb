@@ -812,6 +812,19 @@
         let searchKeyword = '';
         let currentRenderTask = null;
 
+function stationCategoryKey(station) {
+    const category = station.category || '未分类';
+    return window.getCategoryKey?.(category) ?? category;
+}
+
+function categoryLabel(category) {
+    const lang = window.currentLanguage || 'zh-CN';
+    const messages = window.translations?.[lang];
+    if (category === '全部') return messages?.tab_all ?? category;
+    if (category === '我的收藏') return messages?.tab_favorites ?? category;
+    return window.getTranslatedCategory?.(category, lang) ?? category;
+}
+
 function refresh() {
     const base = (typeof radioStations !== 'undefined' && Array.isArray(radioStations)) ? radioStations : [];
     const combinedRaw = [...base, ...customData];
@@ -829,7 +842,8 @@ function refresh() {
    
     let cats = ['全部'];
     if(favorites.length > 0) cats.push('我的收藏');
-    const allCategories = allStations.map(s => s.category || '未分类').filter((v, i, self) => self.indexOf(v) === i).sort();
+    const allCategories = [...new Set(allStations.map(stationCategoryKey))]
+        .sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), window.currentLanguage || 'zh-CN'));
     cats = [...cats, ...allCategories];
 
     const tabBox = document.getElementById('category-tabs');
@@ -837,7 +851,7 @@ function refresh() {
     cats.forEach(c => {
         const btn = document.createElement('button');
         btn.className = `tab-btn ${currentFilter === c ? 'active' : ''}`;
-        btn.textContent = c;
+        btn.textContent = categoryLabel(c);
         btn.onclick = () => { 
             currentFilter = c; 
             searchKeyword = '';
@@ -870,14 +884,16 @@ function filterAndRender() {
     if(currentFilter === '我的收藏') {
         filtered = filtered.filter(s => favorites.includes(s.url));
     } else if(currentFilter !== '全部') {
-        filtered = filtered.filter(s => (s.category || '未分类') === currentFilter);
+        filtered = filtered.filter(s => stationCategoryKey(s) === currentFilter);
     }
     if (searchKeyword.trim() !== '') {
         const keyword = searchKeyword.toLowerCase();
-        filtered = filtered.filter(s => 
-            s.name.toLowerCase().includes(keyword) ||
-            (s.category && s.category.toLowerCase().includes(keyword))
-        );
+        filtered = filtered.filter(station => {
+            const category = stationCategoryKey(station);
+            return station.name.toLowerCase().includes(keyword) ||
+                category.toLowerCase().includes(keyword) ||
+                categoryLabel(category).toLowerCase().includes(keyword);
+        });
     }
     updateSearchResultCount(filtered.length, allStations.length);
     renderListWithFilter(filtered);
@@ -1345,7 +1361,6 @@ function loadSource(url, isM3U8) {
             script.src = `js/radio.js?t=${Date.now()}`;
             script.onload = function() {
                 if(btnIcon) btnIcon.classList.remove('rotate-anim');
-                window.translateStations?.(window.currentLanguage);
                 refresh();
                 mdui.snackbar({ message: '电台频道已同步', position: 'right-top' });
             };
@@ -1671,7 +1686,7 @@ function loadSource(url, isM3U8) {
         </div>
     </div>
 </footer>
-<script src="js/languages.js?v=8"></script>
+<script src="js/languages.js?v=9"></script>
 <script>
     (function fixExampleLink() {
         function initExampleLink() {
