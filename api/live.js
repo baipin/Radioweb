@@ -2,7 +2,7 @@ import { yuntingHeaders } from '../lib/yunting.js';
 
 const CATALOG_URL = 'https://ytmsout.radio.cn/web/appBroadcast/list';
 const STREAM_FIELDS = ['playUrlMulti', 'mp3PlayUrlHigh', 'mp3PlayUrlLow', 'playUrlLow'];
-const PROVINCES = new Set(['0', '110000', '120000', '310000', '320000', '340000', '370000', '420000', '440000', '510000', '610000']);
+const PROVINCES = new Set(['0', '110000', '120000', '310000', '320000', '340000', '370000', '420000', '430000', '440000', '510000', '610000']);
 const HUBEI_STREAMS = new Map([
   ['湖北之声', 'new-hbzs1046'],
   ['楚天交通广播', 'new-ctjt927'],
