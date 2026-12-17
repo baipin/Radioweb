@@ -333,6 +333,7 @@ var radioStations = [
 
 
     // === 南美 ===
+    { name: "Argentina RAE 阿根廷迈向世界（多语直播，含华语节目）", url: "https://sa.mp3.icecast.magma.edge-access.net/sc_rad35", logo: "https://radio.baipon.com/img/radio/ar-rae.ico", category: "南美" },
     { name: "Brazil BandNews FM São Paulo", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/BANDNEWSFM_SPAAC_SC", logo: "https://radio.baipon.com/img/radio/br-bandnews.ico", category: "南美" },
     { name: "Brazil JB FM Rio de Janeiro", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/JBFMAAC1.aac", logo: "https://radio.baipon.com/img/radio/br-jb-fm.ico", category: "南美" },
     { name: "Brazil Antena 1 Porto Alegre", url: "https://antenaone.crossradio.com.br/stream/1", logo: "https://radio.baipon.com/img/radio/br-antena-1.ico", category: "南美" },
