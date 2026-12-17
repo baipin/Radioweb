@@ -12,9 +12,9 @@ var radioStations = [
     { name: "香港电台普通话台 (RTHK Mandarin)", programme: "rthk:pth", url: "https://rthkaudio6-lh.akamaihd.net/i/radiopth_1@355869/master.m3u8", logo: "https://radio.baipon.com/img/radio/rthk.ico", category: "香港" },
     { name: "香港电台转播大湾区之声", programme: "cnr:645", url: "https://rthkradiocmgrgb-live.akamaized.net/hls/live/2046112/radiocmgrgb/index_64_a.m3u8", logo: "https://radio.baipon.com/img/radio/rthk.ico", category: "香港" },
 
-    { name: "新城知讯台 (997)", programme: "metro:997", url: "https://1603884249.rsc.cdn77.org/1603884249/index.m3u8", logo: "https://www.metroradio.com.hk/SuperHome/2022/images/img_logo_metro-app2023.svg", category: "香港" },
-    { name: "新城财经台 (104)", programme: "metro:MF", url: "https://1716664847.rsc.cdn77.org/1716664847/index.m3u8", logo: "https://www.metroradio.com.hk/SuperHome/2022/images/img_logo_metro-app2023.svg", category: "香港" },
-    { name: "新城采讯台 (Metro Plus AM1044)", programme: "metro:1044", url: "https://1946218710.rsc.cdn77.org/1946218710/index.m3u8", legacyUrl: "http://162.220.162.10:8011/stream?n=16c3fc38112458291459", logo: "https://www.metroradio.com.hk/SuperHome/2022/images/img_logo_metro-app2023.svg", category: "香港" },
+    { name: "新城知讯台 (997)", programme: "metro:997", url: "https://1603884249.rsc.cdn77.org/1603884249/index.m3u8", logo: "https://radio.baipon.com/img/radio/metro.png", category: "香港" },
+    { name: "新城财经台 (104)", programme: "metro:MF", url: "https://1716664847.rsc.cdn77.org/1716664847/index.m3u8", logo: "https://radio.baipon.com/img/radio/metro.png", category: "香港" },
+    { name: "新城采讯台 (Metro Plus AM1044)", programme: "metro:1044", url: "https://1946218710.rsc.cdn77.org/1946218710/index.m3u8", legacyUrl: "http://162.220.162.10:8011/stream?n=16c3fc38112458291459", logo: "https://radio.baipon.com/img/radio/metro.png", category: "香港" },
     
     { name: "雷霆881 商业一台", programme: "cr:881", url: "https://d2agljdoug3z0j.cloudfront.net/radio-HTTP/cr1-hd.3gp/chunklist.m3u8", logo: "https://www.881903.com/favicon.ico", category: "香港" },
     { name: "叱咤903 商业二台", programme: "cr:903", url: "https://d2agljdoug3z0j.cloudfront.net/radio-HTTP/cr2-hd.3gp/chunklist.m3u8", logo: "https://www.881903.com/favicon.ico", category: "香港" },
