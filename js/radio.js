@@ -22,6 +22,8 @@ var radioStations = [
 
     { name: "Radio Lantau", url: "https://radio.dripfeed.net/listen/radiolantau/radio.mp3", logo: "https://radiolantau.com/templates/radiowave/favicon.ico", category: "香港" },
     { name: "遠東廣播 良友電台", url: "https://a.listenz.net/ly729_a", logo: "https://729ly.net/images/ly_favicon.png", category: "香港"},
+    { name: "遠東廣播 同行頻道", url: "https://c23.radioboss.fm/stream/194", logo: "https://radio.baipon.com/img/radio/hk-febc-tongxing.ico", category: "香港" },
+    { name: "遠東廣播 友音樂頻道", url: "https://c25.radioboss.fm:8334/stream", logo: "https://radio.baipon.com/img/radio/hk-febc-you-music.ico", category: "香港" },
 
     // === 澳门 ===
     { name: "澳門電台 (中文) Macau Radio (Chinese)", url: "https://globallive.tdm.com.mo/live/rch2a.live/playlist.m3u8", logo: "https://cdn2.tdm.com.mo/uploads/media/web_images/tdm new app logo.png", category: "澳门" },
