@@ -1,12 +1,12 @@
 {
-  "versionCode": 29,
-  "versionName": "1.1.1",
-  "realdownUrl": "https://radio.baipon.com/app/1.1.1.apk",
+  "versionCode": 30,
+  "versionName": "1.1.2",
+  "realdownUrl": "https://radio.baipon.com/app/1.1.2.apk",
   "downloadUrl": "https://radio.baipon.com/update.html",
   "updateLog": {
-    "zh-CN": "修复部分机型闪退的bug。",
-    "zh-TW": "修復部分機型閃退的bug。",
-    "zh-HK": "修復部分機型閃退的bug。",
-    "en": "Fixed a bug that caused the app to crash on certain devices."
+    "zh-CN": "修复通知栏无法正常显示电台图标的bug。",
+    "zh-TW": "修正通知列無法正常顯示電台圖示的bug。",
+    "zh-HK": "修正通知列無法正常顯示電台圖示的bug。",
+    "en": "Fixed a bug where the radio icon would not display correctly in the notification bar."
   }
 }
