@@ -235,6 +235,12 @@ var radioStations = [
     { name: "Minnal FM", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/MINNAL_FMAAC.aac", logo: "https://radio.baipon.com/img/radio/my-minnal-fm.ico", category: "马来西亚" },
 
     // === 日韩 ===
+    { name: "KBS 1Radio", url: "https://radio.baipon.com/api/kbs-radio?channel=21&type=hls", logo: "https://radio.baipon.com/img/radio/kr-kbs.ico", category: "日韩" },
+    { name: "KBS Happy FM (2Radio)", url: "https://radio.baipon.com/api/kbs-radio?channel=22&type=hls", logo: "https://radio.baipon.com/img/radio/kr-kbs.ico", category: "日韩" },
+    { name: "KBS 3Radio", url: "https://radio.baipon.com/api/kbs-radio?channel=23&type=hls", logo: "https://radio.baipon.com/img/radio/kr-kbs.ico", category: "日韩" },
+    { name: "KBS Classic FM (1FM)", url: "https://radio.baipon.com/api/kbs-radio?channel=24&type=hls", logo: "https://radio.baipon.com/img/radio/kr-kbs.ico", category: "日韩" },
+    { name: "KBS Cool FM (2FM)", url: "https://radio.baipon.com/api/kbs-radio?channel=25&type=hls", logo: "https://radio.baipon.com/img/radio/kr-kbs.ico", category: "日韩" },
+    { name: "KBS 한민족방송", url: "https://radio.baipon.com/api/kbs-radio?channel=26&type=hls", logo: "https://radio.baipon.com/img/radio/kr-kbs.ico", category: "日韩" },
     { name: "NHKワールド・ラジオ日本 (NHK World Radio Japan)", url: "https://masterpl.hls.nhkworld.jp/hls/r1/live/master.m3u8", logo: "https://radio.baipon.com/img/radio/nhk-world-japan.ico", category: "日韩" },
     { name: "FM世田谷 (FM Setagaya 83.4)", programme: "airtime:setagaya", url: "https://fmsetagaya834.out.airtime.pro/fmsetagaya834_a", logo: "https://radio.baipon.com/img/radio/fm-setagaya.ico", category: "日韩" },
     { name: "湘南ビーチFM (Shonan Beach FM 78.9)", programme: "airtime:shonan", recognizeTrack: "shonan", url: "https://shonanbeachfm.out.airtime.pro/shonanbeachfm_a", logo: "https://radio.baipon.com/img/radio/shonan-beach-fm.ico", category: "日韩" },
